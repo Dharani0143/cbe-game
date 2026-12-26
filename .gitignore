@@ -1,0 +1,7 @@
+publish/
+node_modules/
+.vercel/
+.env*
+.claude/
+.playwright-mcp/
+CBE-game-plan.md

@@ -1,0 +1,68 @@
+/* All sound is made in the browser. The tune is original, with a Kovai folk (6/8) beat. No recordings, no film songs. */
+
+const Sound = (() => {
+  let held = false, away = false, ac = null, master, music, fx, talk, noise, engine = null, rainG, crowdG, on = true, tempo = .165, step = 0, next = 0, mode = 'off', timer = null;
+  try { on = localStorage.getItem('mve-sound') !== '0'; } catch (e) { /* private window */ }
+  const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+  /* silent while the game is paused, or while its tab is hidden or closed */
+  const settle = () => { if (!ac || ac.state === 'closed') return; const p = held || away ? ac.suspend() : ac.resume(); if (p && p.catch) p.catch(() => {}); };
+  function start() {
+    if (ac) { settle(); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); if (ac.state === 'suspended') ac.resume();
+    master = gain(on ? .8 : 0, ac.destination); const comp = ac.createDynamicsCompressor(); comp.connect(master); music = gain(.3, comp); fx = gain(.8, comp); talk = gain(1.25, comp);
+    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noise = b;
+    const loop = (freq, q, type) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = gain(0, fx); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(g); s.start(); return g; };
+    rainG = loop(2600, .3, 'highpass'); crowdG = loop(520, .8, 'bandpass');
+    const g = gain(0, fx), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; f.connect(g); const o1 = ac.createOscillator(), o2 = ac.createOscillator(), th = ac.createOscillator(), tg = gain(0, g.gain); o1.type = 'sawtooth'; o2.type = 'square'; th.type = 'square'; o1.connect(f); o2.connect(gain(.5, f)); th.connect(tg); o1.start(); o2.start(); th.start(); engine = { g, f, o1, o2, th, tg };
+    next = ac.currentTime + .1; timer = setInterval(tick, 40); if (typeof Voice !== 'undefined') Voice.load();
+  }
+  const env = (g, t, a, v, d) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+  function tone(f0, f1, d, v, type = 'sine', t = ac.currentTime, to = fx, a = .005) { const o = ac.createOscillator(), g = gain(0, to); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + d); env(g, t, a, v, d); o.connect(g); o.start(t); o.stop(t + a + d + .05); return o; }
+  function burst(freq, q, d, v, type = 'bandpass', t = ac.currentTime, to = fx) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = gain(0, to); s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = q; env(g, t, .002, v, d); s.connect(f); f.connect(g); s.start(t, Math.random()); s.stop(t + d + .1); }
+
+  /* folk drums: low thavil side, sharp parai side, small cymbals */
+  const LOW = t => { tone(150, 62, .2, .95, 'sine', t, music); burst(180, 1, .05, .3, 'lowpass', t, music); }, HIGH = (t, v = .5) => { tone(430, 300, .07, v * .5, 'triangle', t, music); burst(1500, 1.4, .07, v, 'bandpass', t, music); }, TING = (t, v = .1) => burst(7800, 5, .06, v, 'bandpass', t, music);
+  const SA = 293.66, N = n => SA * Math.pow(2, n / 12);
+  /* original melody, steps above Sa. null = hold */
+  const TUNE = [[0, , 4, 5, , 7, 9, , 7, 5, 4, 5], [7, , 7, 9, 12, , 9, 7, 5, 4, , 0], [12, , 12, 14, , 12, 9, , 7, 9, 12, 9], [7, 5, 4, 5, , 4, 0, , -3, 0, , null], [0, 4, 7, 9, , 7, 5, 7, 5, 4, , 0], [9, , 12, 14, 16, 14, 12, , 9, 7, , 9], [16, , 14, 12, , 14, 12, 9, 7, 9, , 7], [5, 7, 5, 4, , -3, 0, , 0, , , null]];
+  const BASS = [0, 0, 9, 0, 5, 9, 7, 0];
+  function reed(n, t, d) { const f = N(n), o = ac.createOscillator(), o2 = ac.createOscillator(), b = ac.createBiquadFilter(), g = gain(0, music), l = ac.createOscillator(), lg = gain(f * .012, o.frequency); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .05); o2.frequency.value = f * 2.003; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = .8; l.frequency.value = 5.8; l.connect(lg); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.24, t + .03); g.gain.setValueAtTime(.2, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(b); o2.connect(gain(.25, b)); b.connect(g); for (const x of [o, o2, l]) { x.start(t); x.stop(t + d + .05); } }
+  function tick() {
+    if (mode === 'off' || ac.state !== 'running') { next = Math.max(next, ac.currentTime + .05); return; } if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    const T = mode === 'party' ? .148 : mode === 'hurry' ? .14 : tempo;
+    while (next < ac.currentTime + .16) {
+      const bar = Math.floor(step / 12) % 16, s = step % 12, t = next, party = mode === 'party';
+      if (s === 0 || s === 6 || (s === 10 && bar % 2)) LOW(t); if ([2, 3, 5, 8, 9, 11].includes(s)) HIGH(t, [3, 9].includes(s) ? .55 : .28); if (s % 3 === 0 || party) TING(t, s % 3 ? .05 : .12); if (bar % 4 === 3 && s > 6) HIGH(t + T / 2, .3);
+      if (party && s % 3 === 0) { tone(120, 45, .16, .9, 'sine', t, music); }
+      if (s % 6 === 0) tone(N(BASS[bar % 8] - 24), N(BASS[bar % 8] - 24), T * 4, .5, 'triangle', t, music);
+      const play = party || mode === 'menu' || bar > 3 && bar % 8 < 6; if (play) { const n = TUNE[bar % 8][s]; if (n !== undefined && n !== null) { let k = 1; while (s + k < 12 && TUNE[bar % 8][s + k] === undefined) k++; reed(n, t, T * k * .95); } }
+      step++; next += T;
+    }
+  }
+  const safe = f => (...a) => { if (ac && ac.state === 'running') f(...a); };
+  const chord = (fs, d, v, type = 'sawtooth', bend = 1) => fs.forEach(f => tone(f, f * bend, d, v / fs.length, type, ac.currentTime, fx, .015));
+  const HORNS = { classic: () => chord([415, 523], .28, .5, 'square'), peacock: () => { tone(620, 1150, .16, .3, 'sawtooth'); tone(1150, 700, .32, .3, 'sawtooth', ac.currentTime + .17); }, bus: () => ['0', '4', '7', '4', '0'].forEach((n, i) => tone(N(+n), N(+n), .13, .3, 'sawtooth', ac.currentTime + i * .13)), melody: () => [0, 4, 7, 12, 9, 12].forEach((n, i) => tone(N(n), N(n), .1, .28, 'square', ac.currentTime + i * .1)) };
+  /* voices: music and engine drop while somebody talks */
+  function duck(d) { if (!ac) return; const t = ac.currentTime; music.gain.setTargetAtTime(d ? .09 : .3, t, d ? .05 : .25); fx.gain.setTargetAtTime(d ? .42 : .8, t, d ? .05 : .25); }
+  function speak(buf, phone, done) {
+    const s = ac.createBufferSource(), g = gain(1, talk); s.buffer = buf; if (phone) { const h = ac.createBiquadFilter(), l = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 420; l.type = 'lowpass'; l.frequency.value = 2900; s.connect(h); h.connect(l); l.connect(g); } else s.connect(g);
+    s.onended = done; s.start(); return { stop() { s.onended = null; const t = ac.currentTime; g.gain.setTargetAtTime(0, t, .015); try { s.stop(t + .08); } catch (e) { /* already over */ } } };
+  }
+  return {
+    duck, speak, decode: b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }), get live() { return !!ac && ac.state === 'running'; }, get time() { return ac ? ac.currentTime : 0; },
+    start, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('mve-sound', on ? '1' : '0'); } catch (e) { /* ignore */ } if (master) master.gain.value = on ? .8 : 0; return on; },
+    music(m) { if (m !== mode) { if (mode === 'off' || m === 'party') step = 0; mode = m; } }, get playing() { return mode; },
+    engine(v, max, gas, live) { if (!engine) return; const t = ac.currentTime, r = v / max, gear = Math.min(3, Math.floor(r * 4)), k = r * 4 - gear, f = 38 + gear * 7 + k * 26 + r * 14; engine.o1.frequency.setTargetAtTime(f, t, .06); engine.o2.frequency.setTargetAtTime(f * .5, t, .06); engine.th.frequency.setTargetAtTime(f * .5, t, .06); engine.f.frequency.setTargetAtTime(260 + r * 750 + (gas ? 160 : 0), t, .1); engine.g.gain.setTargetAtTime(live ? .1 + r * .07 : 0, t, .08); engine.tg.gain.setTargetAtTime(live ? .05 : 0, t, .08); },
+    rain(v) { if (rainG) rainG.gain.setTargetAtTime(v * .13, ac.currentTime, .4); }, crowd(v) { if (crowdG) crowdG.gain.setTargetAtTime(v * .12, ac.currentTime, .4); },
+    horn: safe(k => (HORNS[k] || HORNS.classic)()), preview(k) { start(); setTimeout(() => ac && ac.state === 'running' && (HORNS[k] || HORNS.classic)(), 30); },
+    traffic: safe(kind => { if (kind === 'bus') chord([233, 294, 349], .7, .5); else if (kind === 'auto') { chord([540], .1, .25, 'square'); setTimeout(() => chord([540], .16, .25, 'square'), 150); } else if (kind === 'boys') chord([700, 880], .4, .25, 'sawtooth', 1.2); else if (kind === 'uncle') chord([480], .5, .2, 'square'); else chord([392, 494], .35, .35); }),
+    crash: safe(() => { burst(300, .6, .5, 1, 'lowpass'); burst(2800, 2, .3, .5); tone(190, 50, .4, .7, 'square'); for (let i = 0; i < 4; i++) tone(1300 - i * 170, 1250 - i * 170, .09, .14, 'triangle', ac.currentTime + .25 + i * .09); }),
+    bump: safe(() => { burst(420, 1, .14, .6, 'lowpass'); tone(140, 70, .12, .5); }), skid: safe(() => burst(2100, 6, .3, .16)),
+    coin: safe(() => [9, 12, 16, 21].forEach((n, i) => tone(N(n + 12), N(n + 12), .16, .24, 'triangle', ac.currentTime + i * .07))), pick: safe(() => [0, 7, 12].forEach((n, i) => tone(N(n), N(n), .12, .3, 'triangle', ac.currentTime + i * .07))),
+    good: safe(() => { [0, 4, 7, 12].forEach((n, i) => tone(N(n + 12), N(n + 12), .1, .2, 'square', ac.currentTime + i * .05)); laugh(); }), bad: safe(() => { tone(220, 150, .3, .35, 'sawtooth'); tone(170, 110, .4, .3, 'sawtooth', ac.currentTime + .2); }),
+    beep: safe(h => tone(h ? 1250 : 880, h ? 1250 : 880, .09, .3, 'square')), ring: safe(() => { for (let j = 0; j < 2; j++) for (let i = 0; i < 8; i++) tone(i % 2 ? 1180 : 940, i % 2 ? 1180 : 940, .05, .15, 'square', ac.currentTime + j * .9 + i * .06); }),
+    out: safe(() => [7, 5, 4, 0].forEach((n, i) => tone(N(n - 12), N(n - 12) * (i === 3 ? .7 : .98), i === 3 ? .9 : .25, .35, 'sawtooth', ac.currentTime + i * .27))), bark: safe(() => { tone(520, 260, .09, .22, 'sawtooth'); tone(560, 280, .09, .2, 'sawtooth', ac.currentTime + .16); }), moo: safe(() => { tone(150, 110, 1.1, .4, 'sawtooth', ac.currentTime, fx, .15); }), shutter: safe(() => { burst(3500, 1, .05, .5); burst(1800, 1, .06, .5, 'bandpass', ac.currentTime + .09); }),
+    shout: safe(l => { const b = [210, 260, 320][l]; for (let i = 0; i < 4 + l; i++) { const f = b * (1 + Math.random() * .35); tone(f, f * .85, .09, .16 + l * .05, 'sawtooth', ac.currentTime + i * .11); } }), pause(p) { held = p; settle(); }, away(p) { away = p; settle(); }
+  };
+  function laugh() { for (let i = 0; i < 5; i++) { burst(900 - i * 40, 3, .07, .2, 'bandpass', ac.currentTime + .15 + i * .12); burst(620, 3, .07, .16, 'bandpass', ac.currentTime + .2 + i * .13); } }
+})();
