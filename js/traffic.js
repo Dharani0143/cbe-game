@@ -4,7 +4,7 @@
 const Traffic = (() => {
   const PAINT = { car: ['#e9eaec', '#b3222e', '#27507d', '#8f979e', '#ece9e0', '#22252b', 'taxi', 'taxi'], auto: ['#e3b110', '#d9801f'], scooter: ['#3a6ea5', '#8f2a30', '#30343c', '#c9ccd2'], bus: ['#a3252c', '#2b5f8f', '#3f7a50'], truck: ['#b8662a', '#3f7a50'], uncle: [undefined], racer: [undefined] };
   const PACE = { car: 9, auto: 7.5, scooter: 8.5, bus: 7.5, truck: 6.5 };
-  const list = [], tmp = {}, R = Math.random, pick = a => a[Math.floor(R() * a.length)];
+  let busNo = 0; const list = [], tmp = {}, R = Math.random, pick = a => a[Math.floor(R() * a.length)];
   let scene, player, order = null, blob, headMat, tailMat, headGeo, blinkMat, blinkGeo, isNight = false, ev = null, evWait = 9, evQueue = [], cow, cowAt = null, crossers = [], police = [], hooks = {}, quiet = false;
 
   function init(sc, bike, h) {
@@ -17,7 +17,7 @@ const Traffic = (() => {
     for (const s of City.signals) { const a = s.arms.find(q => q.light); const p = makePerson(PEOPLE.police); p.position.set(a.x + a.dz * .9, 0, a.zz - a.dx * .9); p.rotation.y = Math.atan2(s.x - a.x, s.z - a.zz); scene.add(p); police.push(p); }
   }
   function make(type) {
-    const c = pick(PAINT[type]); Kit.lite = true; const m = makeVehicle(type, c); Kit.lite = false; const g = new THREE.Group(); g.add(m);
+    const c = pick(PAINT[type]); Kit.lite = true; const m = makeVehicle(type, c); Kit.lite = false; const g = new THREE.Group(); g.add(m); if (type === 'bus') g.add(routeBoard(busNo++));
     const b = new THREE.Mesh(blob.g, blob.m); b.scale.set(m.W * 1.7, 1, m.L * 1.35); b.position.y = .03; g.add(b);
     const two = m.W > 1.2, lights = new THREE.Group(); for (const s of two ? [m.W * .34, -m.W * .34] : [0]) { const h = new THREE.Mesh(headGeo, headMat), t = new THREE.Mesh(headGeo, tailMat); h.position.set(s, .85, m.L / 2 + .12); h.scale.setScalar(1.5); t.position.set(s, .85, -m.L / 2 - .12); t.rotation.y = Math.PI; t.scale.setScalar(.9); lights.add(h, t); } lights.visible = isNight; g.add(lights);
     const bl = []; for (const s of [1, -1]) { const q = new THREE.Group(); for (const z of [m.L / 2 - .1, -m.L / 2 - .05]) { const o = new THREE.Mesh(blinkGeo, blinkMat); o.position.set(s * m.W * .46, 1, z); q.add(o); } q.visible = false; g.add(q); bl.push(q); }
@@ -25,8 +25,8 @@ const Traffic = (() => {
     return { type, g, m, L: m.L, W: m.W, lights, bl, e: null, dir: 1, p: 0, lat: 0, tlat: 0, v: 0, vmax: PACE[type] || 8, turn: null, stuck: 0, ghost: 0, halt: 0, x: 0, z: 0, h: 0, blink: 0, ctrl: null };
   }
   const kill = v => { scene.remove(v.g); const i = list.indexOf(v); if (i >= 0) list.splice(i, 1); };
-  /* autos, scooters and bikes never get in the rider's way: they keep to the kerb, never cut in, and cannot knock the rider down */
-  const soft = v => v.kind ? v.kind === 'auto' || v.kind === 'uncle' || v.kind === 'boys' : /auto|scooter|uncle|racer/.test(v.type);
+  /* nothing on wheels gets in the rider's way: every vehicle keeps to the kerb, never cuts in, and cannot knock the rider down */
+  const soft = () => true;
   const lane = (v, e) => { const w = e.hw; if (soft(v)) return w - v.W / 2 - .4; if (v.W > 1.9) return w > 7 ? w * .6 : w * .48; if (w < 6.4) return w * .5; return v.type === 'scooter' ? w * (R() < .5 ? .78 : .5) : w * (R() < .5 ? .28 : .68); };
   const put = v => { const c = City.at(v.e, v.dir > 0 ? v.p : v.e.len - v.p, tmp), dx = c.dx * v.dir, dz = c.dz * v.dir; v.x = c.x + dz * v.lat; v.z = c.z - dx * v.lat; v.y = c.y; v.h = Math.atan2(dx, dz); v.pitch = -Math.atan(c.slope * v.dir); };
 
@@ -45,8 +45,8 @@ const Traffic = (() => {
     order = o; ev = null; evWait = 8 + R() * 3; while (list.length) kill(list[0]);
     evQueue = [...(o.bad || [])].sort(() => R() - .5);
     const bus = (o.bad || []).includes('bus') ? .2 : .08, n = Math.round(o.traffic * (hooks.low() ? .75 : 1));
-    for (let i = 0; i < n; i++) { const r = R(), v = make(r < bus ? 'bus' : r < bus + .07 ? 'truck' : r < .4 ? 'auto' : r < .68 ? 'car' : 'scooter'); list.push(v); respawn(v, true); }
-    cow.visible = false; cowAt = wantCow ? 'wait' : null; crossers.forEach(c => { c.on = false; c.p.visible = false; c.wait = 3 + R() * 6; });
+    for (let i = 0; i < n; i++) { const r = R(), v = make(r < bus ? 'bus' : r < bus + .07 ? 'truck' : r < .48 ? 'auto' : 'car'); list.push(v); respawn(v, true); }
+    cow.visible = false; cowAt = null; crossers.forEach(c => { c.on = false; c.p.visible = false; c.wait = 3 + R() * 6; });
   }
   const night = on => { isNight = on; list.forEach(v => v.lights.visible = on); };
 
@@ -90,7 +90,7 @@ const Traffic = (() => {
   const mine = () => ({ e: player.e, dir: player.dir, p: player.dir > 0 ? player.s : player.e.len - player.s, lat: player.d * player.dir });
   /* the joking drivers ride along at the side, talk, and leave */
   function startChat(kind) {
-    const q = mine(), hw = q.e.hw, v = make(kind === 'uncle' ? 'uncle' : kind === 'boys' ? 'racer' : 'auto'), un = kind === 'uncle'; v.kind = kind; v.e = q.e; v.dir = un ? -q.dir : q.dir; v.p = un ? v.e.len - (q.p + 80) : kind === 'boys' ? q.p - 12 : q.p + 32; v.lat = un ? -(hw - .8) : hw - v.W / 2 - .4; v.v = un ? 2 : player.v;
+    const q = mine(), hw = q.e.hw, v = make(kind === 'uncle' ? 'uncle' : kind === 'boys' ? 'racer' : DRIVERS[kind].model), un = kind === 'uncle'; v.kind = kind; v.e = q.e; v.dir = un ? -q.dir : q.dir; v.p = un ? v.e.len - (q.p + 80) : kind === 'boys' ? q.p - 12 : q.p + 32; v.lat = un ? -(hw - .8) : hw - v.W / 2 - .4; v.v = un ? 2 : player.v;
     if (!un && v.p < 1) { kill(v); return false; } list.push(v); v.ctrl = { st: 'enter', t: 0, tries: 0, chat: true }; put(v); ev = v; if (hooks.horn) hooks.horn(kind); return true;
   }
   function chatDrive(v, dt) {
@@ -106,7 +106,7 @@ const Traffic = (() => {
     v.p += Math.max(0, v.v) * dt; if (v.p > v.e.len - 6) { v.ctrl = null; if (ev === v) { ev = null; evWait = 7 + R() * 5; } put(v); startTurn(v); return; } put(v);
   }
   function startEvent(kind) {
-    if (kind === 'auto' || kind === 'uncle' || kind === 'boys') return startChat(kind);
+    return startChat(kind);
     const D = DRIVERS[kind], q = mine(), hw = q.e.hw; if (kind === 'bus' && hw < 6) return false;
     const v = make(kind === 'uncle' ? 'uncle' : kind === 'boys' ? 'racer' : D.model); v.kind = kind; v.e = q.e; list.push(v);
     if (kind === 'uncle') { v.dir = -q.dir; v.p = v.e.len - (q.p + 62); v.lat = -q.lat; v.v = 5; } else { v.dir = q.dir; v.p = kind === 'boys' ? q.p - 13 : q.p + (kind === 'bus' ? 40 : 34); v.lat = kind === 'boys' ? q.lat + (q.lat > 0 ? -2.6 : 2.6) : q.lat > hw * .4 ? hw * .1 : hw * .72; v.v = player.v; }
@@ -142,7 +142,7 @@ const Traffic = (() => {
   function walk(p, t) { const s = Math.sin(t * 7); pose(p, 'legL', s * .55); pose(p, 'legR', -s * .55); pose(p, 'shinL', Math.max(0, -s) * .7); pose(p, 'shinR', Math.max(0, s) * .7); pose(p, 'armL', -s * .5, 0, .12); pose(p, 'armR', s * .5, 0, -.12); p.J.hips.position.y = .86 - Math.abs(s) * .03; }
   function people(dt, t, steps) {
     const ahead = steps && steps[0];
-    for (const c of crossers) {
+    for (const c of []) { /* nobody steps into the road */
       if (!c.on) { c.wait -= dt; if (c.wait < 0 && ahead && player.v > 8 && !quiet) { let far = 48 + R() * 26, st = null; for (const s of steps) { const l = Math.abs(s.s1 - s.s0); if (far < l) { st = s; break; } far -= l; } c.wait = 2.5 + R() * 5; if (!st || st.e.style === 'fly') continue; const s = st.s0 + st.dir * far; if (s < 22 || s > st.e.len - 22) continue; const q = City.at(st.e, s), side = R() < .5 ? 1 : -1; Object.assign(c, { on: true, lat: (st.e.hw + 1.5) * side, side, q, hw: st.e.hw, v: 1.5 + R() * .7, jump: 0, life: 0 }); c.p.visible = true; } continue; }
       c.life += dt; const X = c.q.x + c.q.dz * c.lat, Z = c.q.z - c.q.dx * c.lat, dx = player.x - X, dz = player.z - Z, d = Math.hypot(dx, dz);
       if (d < 3.2 + player.v * .42 && c.jump <= 0 && player.v > 2) { c.jump = .75; const l = (player.x - c.q.x) * c.q.dz - (player.z - c.q.z) * c.q.dx; c.away = c.lat > l ? 1 : -1; if (hooks.dodge) hooks.dodge(c.p); }
@@ -174,5 +174,7 @@ const Traffic = (() => {
   }
   /* slow vehicle straight ahead of the bike during an argument */
   const blocker = () => { if (!ev || !ev.ctrl || soft(ev) || ev.ctrl.st === 'yield') return null; const s = Math.sin(player.h), c = Math.cos(player.h), dx = ev.x - player.x, dz = ev.z - player.z, f = dx * s + dz * c - ev.L / 2 - 1.1, l = Math.abs(dx * c - dz * s); return f > -1 && f < 12 && l < ev.W / 2 + .9 ? { gap: f, v: ev.kind === 'uncle' ? 0 : ev.v } : null; };
-  return { soft, init, reset, update, night, hit, blocker, answer, startEvent, respawn, list, ASK, walk, get ev() { return ev; }, get cow() { return cow; }, police, policeNear: () => police.some(p => Math.hypot(p.position.x - player.x, p.position.z - player.z) < 34), quiet: q => { quiet = q; }, clear() { while (list.length) kill(list[0]); ev = null; order = null; cow.visible = false; crossers.forEach(c => { c.on = false; c.p.visible = false; }); } };
+  /* how close the nearest bus is, from 0 (not heard) to 1 (beside you) */
+  const busNear = () => { let k = 0; for (const v of list) if (v.type === 'bus') k = Math.max(k, 1 - (Math.hypot(v.x - player.x, v.z - player.z) - 8) / 50); return Math.min(1, k); };
+  return { busNear, soft, init, reset, update, night, hit, blocker, answer, startEvent, respawn, list, ASK, walk, get ev() { return ev; }, get cow() { return cow; }, police, policeNear: () => police.some(p => Math.hypot(p.position.x - player.x, p.position.z - player.z) < 34), quiet: q => { quiet = q; }, clear() { while (list.length) kill(list[0]); ev = null; order = null; cow.visible = false; crossers.forEach(c => { c.on = false; c.p.visible = false; }); } };
 })();

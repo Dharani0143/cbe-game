@@ -17,14 +17,17 @@ const UI = (() => {
   const load = t => screen('load', `<div><b>${esc(t)}</b></div>`);
   function start(on, best) {
     const ta = script === 'ta', bits = (n, c) => Array.from({ length: n }, (_, i) => `<i class="${c}" style="--i:${i};--x:${(i * 61.8 + 7) % 100}%;--y:${(i * 37 + 5) % 34}%"></i>`).join('');
-    const s = screen('start', `<div class="fx" aria-hidden="true">${bits(5, 'boom')}${bits(22, 'bit')}</div>
+    const s = screen('start', `<div class="lights" aria-hidden="true">${bits(26, 'bulb')}</div><div class="fx" aria-hidden="true">${bits(5, 'boom')}${bits(22, 'bit')}</div>
       <nav><button class="how">How to play</button><button class="shop">Garage</button><button class="cred">Credits</button></nav>
       <div class="side"><p class="kicker">${ta ? 'கோயம்புத்தூர் · இரவு 10 மணி பார்ட்டி' : 'Coimbatore · party at 10 pm'}</p>
       <h1 class="${ta ? 'ta' : ''}"><span>${ta ? 'மச்சான்,' : 'Machan,'}</span><span>${ta ? 'வண்டி எடு!' : 'Vandi Edu!'}</span></h1>
       <h2>Two friends. One bike. Eight deliveries across Kovai.</h2>
       <div class="btns"><button class="big play">${ta ? 'கிளம்பலாம்!' : 'Kilambalaam!'}<small>Play</small></button><button class="sec learn">Practice</button></div>
       <div class="foot"><div class="seg" role="group" aria-label="Speech script"><button data-s="ta" aria-pressed="${ta}">தமிழ்</button><button data-s="tl" aria-pressed="${!ta}">Tamil in English</button></div><button class="link snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('link')}${best ? `<span>Best: <b>${best} of 8 orders</b></span>` : ''}</div>
-      <p class="safe">This is only a game. Ride safely and wear a helmet.</p></div>`,
+      <p class="safe">This is only a game. Ride safely and wear a helmet.</p></div>
+      <div class="ticket" aria-hidden="true"><small>${ta ? 'பார்ட்டி டிக்கெட்' : 'Party ticket'}</small><b>₹3,000</b><span>Gate closes 10 PM</span></div>
+      <div class="call" aria-hidden="true">${(ta ? ['மச்சான், வண்டி எடு!', 'டேய், பார்ட்டி மிஸ் ஆகிடும்!', 'ஹெல்மெட் போட்டியா?'] : ['Machan, vandi edu!', 'Dei, party miss aagidum!', 'Helmet pottiya?']).map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}</div>
+      <ul class="chips"><li><b>8</b> deliveries</li><li><b>2:00</b> each</li><li><b>Tamil</b> voices</li><li><b>Real</b> Kovai areas</li></ul>`,
       { '.play': on.play, '.learn': on.learn, '.shop': on.shop, '.cred': on.credits, '.how': () => how(() => start(on, best)), '.snd': (e, b) => { b.textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); }, '.vce': flipVoice, '[data-s]': (e, b) => { script = b.dataset.s; save.set('script', script); start(on, best); } }); return s;
   }
   const how = back => screen('how', `<div class="card"><header><h2>How to play</h2><p>Get ₹3,000 and reach the party before the gate closes.</p></header><div class="in"><div class="rows"><div><span>Each order</span><b>Pick up and drop in 2:00</b></div><div><span>Miss the timer</span><b>You are OUT</b></div><div><span>Steer</span><b>${isTouch ? 'Slide left thumb' : 'A D or arrow keys'}</b></div><div><span>Brake</span><b>${isTouch ? 'Hold the red button' : 'S or down arrow'}</b></div><div><span>Horn</span><b>${isTouch ? 'Tap horn' : 'H'}</b></div><div><span>Shout at drivers</span><b>${isTouch ? 'Tap a button' : '1, 2, 3'} when the bar is green</b></div></div><div class="btns"><button class="big">Got it</button></div></div></div>`, { '.big': back }, 'dim');

@@ -294,6 +294,15 @@ function makeVehicle(type, color) {
   const c = VCACHE[key], m = new THREE.Mesh(c.geo, MAT.paint); m.castShadow = true; m.L = c.L; m.W = c.W; return m;
 }
 
+/* route boards on the front, back and both sides of a town bus. Areas are real, numbers are invented */
+const ROUTES = [['3D', 'காந்திபுரம் ⇄ ஆர்.எஸ்.புரம்', 'GANDHIPURAM - R.S.PURAM'], ['11B', 'உக்கடம் ⇄ பீளமேடு', 'UKKADAM - PEELAMEDU'], ['7A', 'ரேஸ் கோர்ஸ் ⇄ காந்திபுரம்', 'RACE COURSE - GANDHIPURAM'], ['21', 'சிங்காநல்லூர் ⇄ வடவள்ளி', 'SINGANALLUR - VADAVALLI'], ['5C', 'சாய்பாபா காலனி ⇄ டவுன் ஹால்', 'SAIBABA COLONY - TOWN HALL']];
+const BOARDS = [];
+function routeBoard(n) {
+  const i = n % ROUTES.length; if (!BOARDS[i]) { const [no, ta, en] = ROUTES[i], t = new THREE.CanvasTexture(Surf.canvas(512, 112, g => { g.fillStyle = '#10100e'; g.fillRect(0, 0, 512, 112); g.fillStyle = '#ffd21f'; g.fillRect(6, 6, 104, 100); g.fillStyle = '#10100e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 52px "Baloo Thambi 2", sans-serif'; g.fillText(no, 58, 58); g.fillStyle = '#ffb83a'; g.font = '700 40px "Baloo Thambi 2", sans-serif'; g.fillText(ta, 310, 40, 388); g.fillStyle = '#fff5dd'; g.font = '700 25px sans-serif'; g.fillText(en, 310, 86, 388); })); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; BOARDS[i] = new THREE.MeshBasicMaterial({ map: t }); }
+  const g = new THREE.Group(), add = (w, x, y, z, ry, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 112 / 512), BOARDS[i]); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); g.add(m); };
+  add(2.15, 0, 2.9, 4.8, 0, -.2); add(2.1, 0, 1.55, -4.8, Math.PI); for (const s of [1, -1]) add(2.6, s * 1.29, 1.5, .4, s * Math.PI / 2); return g;
+}
+
 /* ---------- animals and props ---------- */
 function makeCow() {
   const k = new Kit(), w = '#d8cebd', b = '#6b4a35';

@@ -27,7 +27,25 @@ const Sound = (() => {
   const TUNE = [[0, , 4, 5, , 7, 9, , 7, 5, 4, 5], [7, , 7, 9, 12, , 9, 7, 5, 4, , 0], [12, , 12, 14, , 12, 9, , 7, 9, 12, 9], [7, 5, 4, 5, , 4, 0, , -3, 0, , null], [0, 4, 7, 9, , 7, 5, 7, 5, 4, , 0], [9, , 12, 14, 16, 14, 12, , 9, 7, , 9], [16, , 14, 12, , 14, 12, 9, 7, 9, , 7], [5, 7, 5, 4, , -3, 0, , 0, , , null]];
   const BASS = [0, 0, 9, 0, 5, 9, 7, 0];
   function reed(n, t, d) { const f = N(n), o = ac.createOscillator(), o2 = ac.createOscillator(), b = ac.createBiquadFilter(), g = gain(0, music), l = ac.createOscillator(), lg = gain(f * .012, o.frequency); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .05); o2.frequency.value = f * 2.003; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = .8; l.frequency.value = 5.8; l.connect(lg); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.24, t + .03); g.gain.setValueAtTime(.2, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(b); o2.connect(gain(.25, b)); b.connect(g); for (const x of [o, o2, l]) { x.start(t); x.stop(t + d + .05); } }
+  /* the song a town bus plays: our own tune with a fast kuthu beat, heard through its small speaker */
+  let busG = null, busAt = 0, busStep = 0, busLevel = 0;
+  const HOOK = [12, , 12, 14, 16, , 14, 12, 9, , 9, 12, 14, , , , 16, , 16, 19, 16, 14, 12, , 14, 12, 9, 7, 9, , , , 7, 9, 12, , 12, 9, 14, , 12, 9, 7, 4, 7, , 9, , 12, , 14, 16, 14, 12, 9, 12, 7, , 4, 7, 0, , , ];
+  function busTick() {
+    if (!busG || busLevel < .03 || ac.state !== 'running') return; if (busAt < ac.currentTime) busAt = ac.currentTime + .05; const T = .125;
+    while (busAt < ac.currentTime + .16) {
+      const t = busAt, s = busStep % 16, n = HOOK[busStep % HOOK.length];
+      if (s % 4 === 0 || s === 11) { tone(140, 55, .14, 1, 'sine', t, busG); } if ([3, 6, 10, 13, 14].includes(s)) burst(1700, 1.6, .06, .7, 'bandpass', t, busG); if (s % 2) burst(7600, 5, .03, .18, 'bandpass', t, busG);
+      if (n !== undefined) { const f = N(n); tone(f * .97, f, T * 1.7, .3, 'sawtooth', t, busG, .02); tone(f * 2, f * 2, T, .07, 'square', t, busG); }
+      if (s % 4 === 2) { const f = N([0, 0, 5, 7][Math.floor(busStep / 16) % 4] - 24); tone(f, f, .18, .5, 'triangle', t, busG); }
+      busStep++; busAt += T;
+    }
+  }
+  function busSong(k) {
+    if (!ac) return; if (!busG) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .45; f.connect(master); busG = gain(0, f); }
+    k = Math.max(0, k); if (Math.abs(k - busLevel) < .02 && k !== 0) return; if (k === busLevel) return; busLevel = k; busG.gain.setTargetAtTime(k * .75, ac.currentTime, .25); music.gain.setTargetAtTime(.3 * (1 - k * .85), ac.currentTime, .3);
+  }
   function tick() {
+    if (ac) busTick();
     if (mode === 'off' || ac.state !== 'running') { next = Math.max(next, ac.currentTime + .05); return; } if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     const T = mode === 'party' ? .148 : mode === 'hurry' ? .14 : tempo;
     while (next < ac.currentTime + .16) {
@@ -54,7 +72,7 @@ const Sound = (() => {
     music(m) { if (m !== mode) { if (mode === 'off' || m === 'party') step = 0; mode = m; } }, get playing() { return mode; },
     engine(v, max, gas, live) { if (!engine) return; const t = ac.currentTime, r = v / max, gear = Math.min(3, Math.floor(r * 4)), k = r * 4 - gear, f = 38 + gear * 7 + k * 26 + r * 14; engine.o1.frequency.setTargetAtTime(f, t, .06); engine.o2.frequency.setTargetAtTime(f * .5, t, .06); engine.th.frequency.setTargetAtTime(f * .5, t, .06); engine.f.frequency.setTargetAtTime(260 + r * 750 + (gas ? 160 : 0), t, .1); engine.g.gain.setTargetAtTime(live ? .1 + r * .07 : 0, t, .08); engine.tg.gain.setTargetAtTime(live ? .05 : 0, t, .08); },
     rain(v) { if (rainG) rainG.gain.setTargetAtTime(v * .13, ac.currentTime, .4); }, crowd(v) { if (crowdG) crowdG.gain.setTargetAtTime(v * .12, ac.currentTime, .4); },
-    horn: safe(k => (HORNS[k] || HORNS.classic)()), preview(k) { start(); setTimeout(() => ac && ac.state === 'running' && (HORNS[k] || HORNS.classic)(), 30); },
+    busSong, horn: safe(k => (HORNS[k] || HORNS.classic)()), preview(k) { start(); setTimeout(() => ac && ac.state === 'running' && (HORNS[k] || HORNS.classic)(), 30); },
     traffic: safe(kind => { if (kind === 'bus') chord([233, 294, 349], .7, .5); else if (kind === 'auto') { chord([540], .1, .25, 'square'); setTimeout(() => chord([540], .16, .25, 'square'), 150); } else if (kind === 'boys') chord([700, 880], .4, .25, 'sawtooth', 1.2); else if (kind === 'uncle') chord([480], .5, .2, 'square'); else chord([392, 494], .35, .35); }),
     crash: safe(() => { burst(300, .6, .5, 1, 'lowpass'); burst(2800, 2, .3, .5); tone(190, 50, .4, .7, 'square'); for (let i = 0; i < 4; i++) tone(1300 - i * 170, 1250 - i * 170, .09, .14, 'triangle', ac.currentTime + .25 + i * .09); }),
     bump: safe(() => { burst(420, 1, .14, .6, 'lowpass'); tone(140, 70, .12, .5); }), skid: safe(() => burst(2100, 6, .3, .16)),
