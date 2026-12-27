@@ -251,33 +251,36 @@ function scooterBody(k, c) {
   for (const z of [.72, -.6]) { k.add(TUBE, '#17171b', 0, .235, z, 0, Math.PI / 2, 0, .185, .185, .38); k.add(CYL, '#777c84', 0, .235, z, 0, 0, Math.PI / 2, .15, .05, .15); }
 }
 const VEH = {
-  bus(c = '#a3252c') {
-    const k = new Kit(), g = '#16222c', cream = '#d9cdb0', chrome = '#c9ccd2', black = '#17181c', dark = '#26231f';
-    k.add(profile([[-4.6, .55], [-4.6, 1.72], [4.66, 1.72], [4.72, 1.5], [4.7, .55]], 2.45, .08), c);
-    k.add(profile([[-4.6, 2.62], [-4.5, 3.05], [-4.4, 3.15], [4.2, 3.15], [4.55, 2.82], [4.6, 2.62]], 2.45, .12), c);
-    k.add(BOX, cream, 0, 3.2, -.1, 0, 0, 0, 2.3, .08, 8.4); for (const s of [1, -1]) { k.add(BOX, chrome, s * 1.0, 3.36, -.6, 0, 0, 0, .05, .05, 6); for (let i = 0; i < 6; i++) k.add(BOX, chrome, s * 1.0, 3.28, -3.5 + i * 1.16, 0, 0, 0, .05, .14, .05); }
-    /* inside: seats, people and the far wall, seen through the open windows */
-    k.add(BOX, dark, 0, 2.17, -.1, 0, 0, 0, 1.1, .9, 8.9);
-    for (let i = 0; i < 7; i++) for (const s of [1, -1]) { const z = -3.7 + i * 1.1; k.add(BOX, '#2f4a3c', s * .82, 1.92, z - .26, 0, 0, 0, .62, .48, .08); if ((i * 3 + (s > 0 ? 1 : 0)) % 4) { const sk = SKIN[(i + (s > 0 ? 2 : 0)) % 5]; k.matte = true; k.add(TORSO, ['#b48a4e', '#d9d2c2', '#93344f', '#46698f', '#4d7359'][(i * 2 + (s > 0 ? 1 : 0)) % 5], s * .9, 1.45, z, 0, 0, 0, .9, .9, .65); k.add(BALL, sk, s * .9, 2.14, z + .01, 0, 0, 0, .095, .125, .11); k.add(BALL, '#15100e', s * .9, 2.19, z - .02, 0, 0, 0, .102, .105, .115); k.matte = false; } }
-    /* window posts and the steel bars across the windows */
-    for (const s of [1, -1]) { for (let i = 0; i < 9; i++) k.add(BOX, c, s * 1.21, 2.17, -4.5 + i * 1.12, 0, 0, 0, .09, .95, .11); for (const y of [1.9, 2.06]) k.add(BOX, chrome, s * 1.245, y, -.4, 0, 0, 0, .025, .03, 8.3); k.add(BOX, black, s * 1.245, 1.74, 0, 0, 0, 0, .04, .06, 9.1); k.add(BOX, black, s * 1.235, 2.63, 0, 0, 0, 0, .04, .07, 9.1); }
-    k.add(BOX, cream, 0, 1.36, 0, 0, 0, 0, 2.53, .3, 9.34); k.add(BOX, '#f4c21c', 0, 1.14, 0, 0, 0, 0, 2.54, .08, 9.36); k.add(BOX, '#3a3c40', 0, .68, 0, 0, 0, 0, 2.52, .3, 9.28);
-    for (const s of [1, -1]) for (let i = 0; i < 8; i++) k.add(BOX, '#8d9298', s * 1.268, .95, -4.1 + i * 1.17, 0, 0, 0, .006, .5, .012);
-    /* two open doors on the kerb side, with steps and a hand rail */
-    for (const z of [3.75, -3.55]) { k.add(BOX, '#0f1114', 1.255, 1.57, z, 0, 0, 0, .04, 2.0, .9); for (const q of [-.47, .47]) k.add(BOX, chrome, 1.29, 1.57, z + q, 0, 0, 0, .05, 2.02, .05); k.add(CYL, chrome, 1.31, 1.6, z, 0, 0, 0, .022, 1.6, .022); for (const y of [.6, .9]) k.add(BOX, '#8d9298', 1.2, y, z, 0, 0, 0, .22, .05, .86); }
-    /* front */
-    k.add(BOX, black, 0, 2.17, 4.67, -.04, 0, 0, 2.34, 1.05, .04); for (const s of [.57, -.57]) { k.add(BOX, g, s, 2.17, 4.695, -.04, 0, 0, 1.06, .94, .02); k.add(BOX, black, s * .9, 1.86, 4.72, -.04, 0, s * .9, .62, .02, .02); }
-    k.add(BOX, black, 0, 1.06, 4.76, 0, 0, 0, 1.2, .42, .04); for (let i = 0; i < 5; i++) k.add(BOX, chrome, 0, .9 + i * .08, 4.785, 0, 0, 0, 1.12, .02, .01);
-    for (const s of [.88, -.88]) { k.add(TUBE, chrome, s, 1.06, 4.77, 0, 0, 0, .15, .15, .2); k.add(BALL, '#fff6d0', s, 1.06, 4.76, 0, 0, 0, .13, .13, .06); k.add(BALL, '#e08a1e', s * 1.22, 1.06, 4.76, 0, 0, 0, .06, .08, .04); }
-    k.add(BOX, '#8d9298', 0, .6, 4.82, 0, 0, 0, 2.44, .2, .16); k.add(BOX, '#e9e8e2', 0, .62, 4.91, 0, 0, 0, .52, .14, .02);
-    for (const s of [1, -1]) { k.add(CYL, black, s * 1.36, 2.42, 4.78, 0, 0, s * -1.2, .02, .4, .02); k.add(BOX, black, s * 1.52, 2.22, 4.8, 0, 0, 0, .18, .42, .07); k.add(BOX, '#9cc4d4', s * 1.52, 2.22, 4.76, 0, 0, 0, .14, .36, .01); }
-    for (let i = 0; i < 9; i++) k.add(BALL, i % 2 ? '#ff9a1a' : '#ffe14a', -1 + i * .25, 1.66 - Math.sin(i / 8 * Math.PI) * .16, 4.79, 0, 0, 0, .05);
+  /* a low-floor city bus: purple roof and skirt, sky-blue waist, orange line, white sweep, dark glass. Our own drawing, no company name */
+  bus() {
+    const k = new Kit(), purple = '#8a63d2', blue = '#63cfe6', white = '#f4f3ee', orange = '#f59a1c', black = '#121317', glass = '#2f4656', silver = '#c9ccd2';
+    k.add(profile([[-4.75, .36], [-4.75, 1.02], [4.78, 1.02], [4.8, .36]], 2.5, .07), purple);
+    k.add(profile([[-4.75, 1.02], [-4.75, 1.62], [4.78, 1.62], [4.8, 1.02]], 2.49, .04), blue);
+    k.add(profile([[-4.72, 1.62], [-4.72, 2.8], [4.66, 2.8], [4.76, 1.62]], 2.42, .05), glass);
+    k.add(profile([[-4.75, 2.8], [-4.6, 3.1], [-4.3, 3.16], [4.25, 3.16], [4.66, 2.98], [4.74, 2.8]], 2.5, .09), purple);
+    k.add(BOX, silver, 0, 3.2, -.6, 0, 0, 0, 1.7, .1, 4.6);
+    for (const s of [1, -1]) { const x = s * 1.25;
+      k.add(BOX, orange, x, 1.62, 0, 0, 0, 0, .03, .07, 9.5); k.add(BOX, black, x, 2.79, 0, 0, 0, 0, .03, .06, 9.45); k.add(BOX, black, x, 2.45, -.6, 0, 0, 0, .025, .05, 7.9);
+      for (let i = 0; i < 8; i++) k.add(BOX, black, x, 2.2, -4.6 + i * 1.13, 0, 0, 0, .035, 1.16, .1); for (const y of [1.84, 2.0]) k.add(BOX, silver, x * 1.008, y, -2.2, 0, 0, 0, .012, .022, 4.6);
+      k.add(BOX, white, x, .98, .3, 0, 0, 0, .025, .1, 7.9); k.add(BOX, white, x, 1.2, -4.15, .42, 0, 0, .025, .12, 1.1); k.add(BOX, white, x, 1.04, 4.55, -.2, 0, 0, .025, .1, .7);
+      for (const z of [-3, 3]) { k.add(CYL, black, s * 1.255, .5, z, 0, 0, Math.PI / 2, .65, .04, .65); }
+    }
+    /* light on the glass */
+    for (const s of [1, -1]) for (let i = 0; i < 7; i++) k.add(BOX, '#5d7b8e', s * 1.232, 2.6, -4.05 + i * 1.13, 0, 0, 0, .006, .2, .96);
+    k.add(BOX, '#5d7b8e', .5, 2.3, 4.828, -.035, 0, -.6, .12, .8, .006); k.add(BOX, '#5d7b8e', .78, 2.3, 4.828, -.035, 0, -.6, .05, .8, .006);
+    /* doors on the kerb side */
+    for (const z of [3.9, -.2]) { k.add(BOX, black, 1.262, 1.6, z, 0, 0, 0, .03, 2.34, 1.1); for (const q of [-.27, .27]) { k.add(BOX, glass, 1.28, 2.05, z + q, 0, 0, 0, .012, 1.2, .46); k.add(BOX, glass, 1.28, .92, z + q, 0, 0, 0, .012, .8, .46); } for (const q of [-.55, 0, .55]) k.add(BOX, purple, 1.285, 1.6, z + q, 0, 0, 0, .014, 2.34, .05); k.add(BOX, silver, 1.295, 1.6, z + .08, 0, 0, 0, .02, .6, .03); }
+    /* front: one big windscreen, slim lamps, bumper */
+    k.add(BOX, black, 0, 2.22, 4.79, -.035, 0, 0, 2.38, 1.56, .04); k.add(BOX, glass, 0, 2.08, 4.815, -.035, 0, 0, 2.22, 1.16, .02); k.add(BOX, black, 0, 2.93, 4.8, -.09, 0, 0, 2.26, .34, .03);
+    for (const s of [.45, -.55]) k.add(BOX, black, s, 1.72, 4.86, 0, 0, s > 0 ? .5 : .62, .85, .022, .02);
+    k.add(BOX, black, 0, 1.46, 4.845, 0, 0, 0, 2.36, .24, .03); k.add(BOX, blue, 0, 1.12, 4.84, 0, 0, 0, 2.3, .42, .04); k.add(BOX, white, 0, .9, 4.855, 0, 0, 0, 2.42, .05, .03); k.add(BOX, purple, 0, .6, 4.84, 0, 0, 0, 2.46, .48, .08);
+    for (const s of [.88, -.88]) { k.add(BOX, black, s, .83, 4.87, 0, 0, 0, .56, .2, .05); for (let i = 0; i < 3; i++) k.add(BALL, i === 2 ? '#e08a1e' : '#fff6d0', s + (i - 1) * .16, .83, 4.895, 0, 0, 0, .058, .058, .02); k.add(BALL, silver, s * 1.05, .52, 4.87, 0, 0, 0, .06, .06, .03); }
+    k.add(BOX, black, 0, .42, 4.87, 0, 0, 0, 1.4, .1, .05);
+    for (const s of [1, -1]) { k.add(CYL, black, s * 1.42, 2.86, 4.92, .3, 0, s * -1.25, .028, .44, .028); k.add(CYL, black, s * 1.6, 2.55, 5.02, 0, 0, 0, .026, .55, .026); k.add(BOX, black, s * 1.6, 2.22, 5.02, 0, 0, 0, .2, .44, .1); k.add(BALL, '#f59a1c', s * .95, 3.16, 4.45, 0, 0, 0, .05, .045, .07); }
     /* back */
-    k.add(BOX, black, 0, 2.17, -4.66, 0, 0, 0, 2.2, .86, .04); k.add(BOX, g, 0, 2.17, -4.685, 0, 0, 0, 2.06, .74, .02); for (const s of [1, -1]) { k.add(BOX, c, s * 1.16, 2.17, -4.62, 0, 0, 0, .14, .95, .1); k.add(BOX, '#c22016', s * 1.0, 1.05, -4.72, 0, 0, 0, .16, .34, .04); k.add(BOX, '#e08a1e', s * 1.0, .8, -4.72, 0, 0, 0, .16, .12, .04); }
-    for (const x of [.55, .85]) k.add(CYL, chrome, x, 2.2, -4.76, 0, 0, 0, .018, 2.0, .018); for (let i = 0; i < 6; i++) k.add(BOX, chrome, .7, 1.35 + i * .34, -4.76, 0, 0, 0, .3, .025, .025);
-    k.add(BOX, '#8d9298', 0, .6, -4.74, 0, 0, 0, 2.4, .18, .14); k.add(BOX, '#e9e8e2', -.3, .86, -4.72, 0, 0, 0, .5, .14, .02);
-    for (const z of [-2.9, 3]) for (const s of [1, -1]) k.add(CYL, '#121214', s * 1.24, .52, z, 0, 0, Math.PI / 2, .66, .06, .66);
-    wheels(k, .52, .32, [-2.9, 3], 1.16); k.shade(.9); return { k, L: 9.6, W: 2.5 };
+    k.add(BOX, black, 0, 2.2, -4.79, 0, 0, 0, 2.3, 1.2, .03); k.add(BOX, glass, 0, 2.2, -4.81, 0, 0, 0, 2.1, .96, .02); k.add(BOX, orange, 0, 1.62, -4.81, 0, 0, 0, 2.44, .07, .02); k.add(BOX, black, 0, .95, -4.82, 0, 0, 0, 1.5, .5, .02); for (let i = 0; i < 4; i++) k.add(BOX, '#5b5e66', 0, .78 + i * .11, -4.835, 0, 0, 0, 1.4, .025, .01);
+    for (const s of [1, -1]) { k.add(BOX, '#c22016', s * 1.02, 1.1, -4.83, 0, 0, 0, .16, .4, .03); k.add(BOX, '#e08a1e', s * 1.02, .8, -4.83, 0, 0, 0, .16, .12, .03); }
+    wheels(k, .52, .34, [-3, 3], 1.15); k.shade(.7); return { k, L: 9.8, W: 2.5 };
   },
   auto(c = '#e3b110') {
     const k = new Kit();
@@ -321,11 +324,15 @@ function makeVehicle(type, color) {
 
 /* route boards on the front, back and both sides of a town bus. Areas are real, numbers are invented */
 const ROUTES = [['3D', 'காந்திபுரம் ⇄ ஆர்.எஸ்.புரம்', 'GANDHIPURAM - R.S.PURAM'], ['11B', 'உக்கடம் ⇄ பீளமேடு', 'UKKADAM - PEELAMEDU'], ['7A', 'ரேஸ் கோர்ஸ் ⇄ காந்திபுரம்', 'RACE COURSE - GANDHIPURAM'], ['21', 'சிங்காநல்லூர் ⇄ வடவள்ளி', 'SINGANALLUR - VADAVALLI'], ['5C', 'சாய்பாபா காலனி ⇄ டவுன் ஹால்', 'SAIBABA COLONY - TOWN HALL']];
-const BOARDS = [];
+const BOARDS = [], DECALS = {};
+const flat = (w, h, f) => { const t = new THREE.CanvasTexture(Surf.canvas(w, h, f)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t }); };
+const words = (g, text, size, color, x, y, max) => { g.fillStyle = color; g.font = `800 ${size}px "Baloo Thambi 2", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y, max); };
 function routeBoard(n) {
-  const i = n % ROUTES.length; if (!BOARDS[i]) { const [no, ta, en] = ROUTES[i], t = new THREE.CanvasTexture(Surf.canvas(512, 112, g => { g.fillStyle = '#10100e'; g.fillRect(0, 0, 512, 112); g.fillStyle = '#ffd21f'; g.fillRect(6, 6, 104, 100); g.fillStyle = '#10100e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 52px "Baloo Thambi 2", sans-serif'; g.fillText(no, 58, 58); g.fillStyle = '#ffb83a'; g.font = '700 40px "Baloo Thambi 2", sans-serif'; g.fillText(ta, 310, 40, 388); g.fillStyle = '#fff5dd'; g.font = '700 25px sans-serif'; g.fillText(en, 310, 86, 388); })); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; BOARDS[i] = new THREE.MeshBasicMaterial({ map: t }); }
-  const g = new THREE.Group(), add = (w, x, y, z, ry, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 112 / 512), BOARDS[i]); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); g.add(m); };
-  add(2.15, 0, 2.9, 4.8, 0, -.2); add(2.1, 0, 1.55, -4.8, Math.PI); for (const s of [1, -1]) add(2.6, s * 1.29, 1.5, .4, s * Math.PI / 2); return g;
+  const i = n % ROUTES.length; if (!BOARDS[i]) { const [no, ta, en] = ROUTES[i]; BOARDS[i] = flat(512, 80, g => { g.fillStyle = '#0b0b09'; g.fillRect(0, 0, 512, 80); words(g, no, 46, '#ffae1a', 46, 42, 80); words(g, ta, 36, '#ffae1a', 298, 27, 404); words(g, en, 21, '#ffd27a', 298, 62, 404); }); }
+  if (!DECALS.glass) { DECALS.glass = flat(512, 48, g => { g.fillStyle = '#121317'; g.fillRect(0, 0, 512, 48); words(g, 'கோவை நகரப் பேருந்து', 34, '#ffd21f', 256, 26, 490); }); DECALS.waist = flat(512, 80, g => { g.fillStyle = '#63cfe6'; g.fillRect(0, 0, 512, 80); words(g, 'KOVAI CITY', 26, '#22303a', 256, 22, 400); words(g, 'தாழ்தள நகரப் பேருந்து', 32, '#15324a', 256, 57, 480); }); DECALS.plate = flat(128, 64, g => { g.fillStyle = '#f6c11a'; g.fillRect(0, 0, 128, 64); words(g, 'KOVAI', 24, '#111', 64, 19, 120); words(g, '2026', 28, '#111', 64, 47, 120); }); }
+  const g = new THREE.Group(), add = (mat, w, h, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); g.add(m); };
+  add(BOARDS[i], 2.05, .32, 0, 2.93, 4.835, 0, -.09); add(DECALS.glass, 2.2, .206, 0, 1.46, 4.866); add(DECALS.waist, 1.6, .25, 0, 1.14, 4.866); add(DECALS.plate, .42, .21, 0, .6, 4.888);
+  add(BOARDS[i], 1.9, .3, 0, 2.95, -4.86, Math.PI); add(DECALS.plate, .42, .21, -.0, 1.36, -4.83, Math.PI); for (const s of [1, -1]) { add(BOARDS[i], 1.8, .28, s * 1.262, 2.62, 1.6, s * Math.PI / 2); add(DECALS.waist, 2.0, .31, s * 1.262, 1.33, -1.9, s * Math.PI / 2); } return g;
 }
 
 /* ---------- animals and props ---------- */
