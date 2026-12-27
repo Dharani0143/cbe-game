@@ -25,7 +25,9 @@ const Traffic = (() => {
     return { type, g, m, L: m.L, W: m.W, lights, bl, e: null, dir: 1, p: 0, lat: 0, tlat: 0, v: 0, vmax: PACE[type] || 8, turn: null, stuck: 0, ghost: 0, halt: 0, x: 0, z: 0, h: 0, blink: 0, ctrl: null };
   }
   const kill = v => { scene.remove(v.g); const i = list.indexOf(v); if (i >= 0) list.splice(i, 1); };
-  const lane = (v, e) => { const w = e.hw; if (v.W > 1.9) return w > 7 ? w * .6 : w * .48; if (w < 6.4) return w * .5; return v.type === 'scooter' ? w * (R() < .5 ? .78 : .5) : w * (R() < .5 ? .28 : .68); };
+  /* autos, scooters and bikes never get in the rider's way: they keep to the kerb, never cut in, and cannot knock the rider down */
+  const soft = v => v.kind ? v.kind === 'auto' || v.kind === 'uncle' || v.kind === 'boys' : /auto|scooter|uncle|racer/.test(v.type);
+  const lane = (v, e) => { const w = e.hw; if (soft(v)) return w - v.W / 2 - .4; if (v.W > 1.9) return w > 7 ? w * .6 : w * .48; if (w < 6.4) return w * .5; return v.type === 'scooter' ? w * (R() < .5 ? .78 : .5) : w * (R() < .5 ? .28 : .68); };
   const put = v => { const c = City.at(v.e, v.dir > 0 ? v.p : v.e.len - v.p, tmp), dx = c.dx * v.dir, dz = c.dz * v.dir; v.x = c.x + dz * v.lat; v.z = c.z - dx * v.lat; v.y = c.y; v.h = Math.atan2(dx, dz); v.pitch = -Math.atan(c.slope * v.dir); };
 
   function respawn(v, near) {
@@ -80,13 +82,31 @@ const Traffic = (() => {
     if (v.turn) {
       const t = v.turn; t.t += v.v * dt / t.len; const u = Math.min(1, t.t); v.x = bez(t.x, u); v.z = bez(t.z, u); v.y = t.y0 + (t.y1 - t.y0) * u; v.h = Math.atan2(dbez(t.x, u), dbez(t.z, u)); v.pitch = 0;
       if (t.t >= 1) { v.e = t.e; v.dir = t.dir; v.p = t.p; v.lat = v.tlat = t.lat; v.turn = null; v.blink = 0; }
-    } else { v.p += v.v * dt; v.lat += Math.max(-1.6 * dt, Math.min(1.6 * dt, v.tlat - v.lat)); put(v); if (v.p > v.e.len - City.nodes[v.dir > 0 ? v.e.b : v.e.a].hw - 3) startTurn(v); }
+    } else { v.p += v.v * dt; v.lat += Math.max(-1.6 * dt, Math.min(1.6 * dt, v.tlat - v.lat)); put(v); if (v.p > v.e.len - City.nodes[v.dir > 0 ? v.e.b : v.e.a].hw - 3) { const n = City.nodes[v.dir > 0 ? v.e.b : v.e.a]; /* let the rider cross the junction first */ if (soft(v) && dist > 3 && Math.hypot(player.x - n.x, player.z - n.z) < 34) { v.p -= v.v * dt; v.v = 0; v.stuck = 0; } else startTurn(v); } }
   }
   const show = (v, t) => { v.g.position.set(v.x, v.y, v.z); v.g.rotation.set(v.pitch || 0, v.h, 0, 'YXZ'); const on = t % .7 < .36; v.bl[0].visible = v.blink > 0 && on; v.bl[1].visible = v.blink < 0 && on; if (v.type === 'phone' || v.ctrl && v.ctrl.lean) v.m.rotation.z = Math.sin(t * 3) * .02; };
 
   /* ---------- bad drivers ---------- */
   const mine = () => ({ e: player.e, dir: player.dir, p: player.dir > 0 ? player.s : player.e.len - player.s, lat: player.d * player.dir });
+  /* the joking drivers ride along at the side, talk, and leave */
+  function startChat(kind) {
+    const q = mine(), hw = q.e.hw, v = make(kind === 'uncle' ? 'uncle' : kind === 'boys' ? 'racer' : 'auto'), un = kind === 'uncle'; v.kind = kind; v.e = q.e; v.dir = un ? -q.dir : q.dir; v.p = un ? v.e.len - (q.p + 80) : kind === 'boys' ? q.p - 12 : q.p + 32; v.lat = un ? -(hw - .8) : hw - v.W / 2 - .4; v.v = un ? 2 : player.v;
+    if (!un && v.p < 1) { kill(v); return false; } list.push(v); v.ctrl = { st: 'enter', t: 0, tries: 0, chat: true }; put(v); ev = v; if (hooks.horn) hooks.horn(kind); return true;
+  }
+  function chatDrive(v, dt) {
+    const c = v.ctrl, q = mine(), un = v.kind === 'uncle', hw = v.e.hw, same = q.e === v.e, gap = un ? (v.e.len - v.p) - q.p : v.p - q.p, end = v.e.len - v.p - City.nodes[v.dir > 0 ? v.e.b : v.e.a].hw - 5; c.t += dt;
+    /* always at least a bike's width away from the rider, on whichever side is free */
+    const me = un ? -q.lat : q.lat, kerb = un ? -(hw - .8) : hw - v.W / 2 - .4, room = 1.5 + v.W / 2, near = same && Math.abs(gap) < 16 && Math.abs(kerb - me) < room, to = near ? me - Math.sign(kerb) * (room + .6) : kerb; v.lat += Math.max(-7 * dt, Math.min(7 * dt, to - v.lat));
+    if (c.st !== 'yield' && (!same || end < 4 || un && gap < -3 || c.t > 14)) { if (c.asking) hooks.cancel(v); c.asking = false; c.st = 'yield'; c.t = 0; }
+    if (c.st === 'yield') { v.v += ((un ? 5 : 4) - v.v) * Math.min(1, dt * 2); if (c.t > 3) { v.ctrl = null; v.tlat = v.lat; v.wrong = un; v.vmax = 7; if (ev === v) { ev = null; evWait = 7 + R() * 5; } } }
+    else {
+      v.v = un ? 2 : Math.max(3, Math.min(player.v + 8, player.v - (gap - 9) * .7)); if (c.st === 'enter' && (un ? gap < 62 : gap > 3 && gap < 18)) { c.st = 'block'; ask(v); }
+      if (c.asking) { c.ask += dt; if (c.ask > ASK) { c.asking = false; c.hold = 1.4; c.tries++; hooks.missed(v); } } else if (c.st === 'block') { c.hold -= dt; if (c.hold <= 0) { if (c.tries >= 2) { c.st = 'yield'; c.t = 0; } else ask(v); } }
+    }
+    v.p += Math.max(0, v.v) * dt; if (v.p > v.e.len - 6) { v.ctrl = null; if (ev === v) { ev = null; evWait = 7 + R() * 5; } put(v); startTurn(v); return; } put(v);
+  }
   function startEvent(kind) {
+    if (kind === 'auto' || kind === 'uncle' || kind === 'boys') return startChat(kind);
     const D = DRIVERS[kind], q = mine(), hw = q.e.hw; if (kind === 'bus' && hw < 6) return false;
     const v = make(kind === 'uncle' ? 'uncle' : kind === 'boys' ? 'racer' : D.model); v.kind = kind; v.e = q.e; list.push(v);
     if (kind === 'uncle') { v.dir = -q.dir; v.p = v.e.len - (q.p + 62); v.lat = -q.lat; v.v = 5; } else { v.dir = q.dir; v.p = kind === 'boys' ? q.p - 13 : q.p + (kind === 'bus' ? 40 : 34); v.lat = kind === 'boys' ? q.lat + (q.lat > 0 ? -2.6 : 2.6) : q.lat > hw * .4 ? hw * .1 : hw * .72; v.v = player.v; }
@@ -94,6 +114,7 @@ const Traffic = (() => {
     v.ctrl = { st: 'enter', t: 0, tries: 0, lean: true }; put(v); ev = v; if (hooks.horn) hooks.horn(kind); return true;
   }
   function control(v, dt) {
+    if (v.ctrl.chat) return chatDrive(v, dt);
     const c = v.ctrl, q = mine(), hw = v.e.hw, same = q.e === v.e; c.t += dt;
     const pp = v.dir === q.dir ? q.p : v.e.len - q.p, gap = v.kind === 'uncle' ? (v.e.len - v.p) - q.p : v.p - q.p, plat = v.kind === 'uncle' ? -q.lat : q.lat, lim = hw - v.W / 2 - .3, edgeLeft = v.e.len - v.p - City.nodes[v.dir > 0 ? v.e.b : v.e.a].hw - 6;
     const follow = (lat, r) => { lat = Math.max(-lim, Math.min(lim, lat)); const d = Math.max(-r * dt, Math.min(r * dt, lat - v.lat)); v.blink = Math.abs(lat - v.lat) > .5 ? Math.sign(lat - v.lat) : v.blink; v.lat += d; };
@@ -115,7 +136,7 @@ const Traffic = (() => {
   const block = v => { v.ctrl.st = 'block'; v.ctrl.t = 0; ask(v); }, ask = v => { v.ctrl.asking = true; v.ctrl.ask = 0; hooks.ask(v); };
   const leave = v => { const q = mine(), hw = v.e.hw, me = v.kind === 'uncle' ? -q.lat : q.lat; v.ctrl.st = 'yield'; v.ctrl.t = 0; v.ctrl.asking = false; v.ctrl.to = v.kind === 'uncle' ? (me < 0 ? hw - 1 : me - 3.4 < -hw ? hw - 1 : me - 3.6) : me < hw - 3.6 - v.W / 2 ? hw - v.W / 2 - .3 : me - v.W / 2 - 1.8; };
   /* the game tells us how the shout went */
-  function answer(ok) { const v = ev; if (!v || !v.ctrl) return; v.ctrl.asking = false; v.ctrl.tries++; if (ok) leave(v); else v.ctrl.hold = 3; }
+  function answer(ok) { const v = ev; if (!v || !v.ctrl) return; v.ctrl.asking = false; v.ctrl.tries++; if (ok && v.ctrl.chat) { v.ctrl.st = 'yield'; v.ctrl.t = 0; } else if (ok) leave(v); else v.ctrl.hold = 3; }
 
   /* ---------- people and the cow ---------- */
   function walk(p, t) { const s = Math.sin(t * 7); pose(p, 'legL', s * .55); pose(p, 'legR', -s * .55); pose(p, 'shinL', Math.max(0, -s) * .7); pose(p, 'shinR', Math.max(0, s) * .7); pose(p, 'armL', -s * .5, 0, .12); pose(p, 'armR', s * .5, 0, -.12); p.J.hips.position.y = .86 - Math.abs(s) * .03; }
@@ -145,13 +166,13 @@ const Traffic = (() => {
   function hit(x, z, h) {
     for (const v of list) {
       if (!v.e || Math.abs(v.x - x) > 9 || Math.abs(v.z - z) > 9 || Math.abs((v.y || 0) - player.y) > 3) continue; const s = Math.sin(v.h), c = Math.cos(v.h), dx = x - v.x, dz = z - v.z, f = dx * s + dz * c, l = dx * c - dz * s, a = Math.abs(Math.cos(h - v.h)), hl = v.L / 2 + .35 + a * .75, hw = v.W / 2 + .35 + (1 - a) * .75;
-      if (Math.abs(f) < hl && Math.abs(l) < hw) { const pf = hl - Math.abs(f), pl = hw - Math.abs(l), side = pl < pf, sx = side ? Math.sign(l) || 1 : 0, sf = side ? 0 : Math.sign(f) || 1, nx = c * sx + s * sf, nz = -s * sx + c * sf; const rv = (player.v * Math.sin(h) - v.v * s) * nx + (player.v * Math.cos(h) - v.v * c) * nz; return { v, nx, nz, deep: side ? pl : pf, speed: -rv, side }; }
+      if (Math.abs(f) < hl && Math.abs(l) < hw) { const pf = hl - Math.abs(f), pl = hw - Math.abs(l), side = pl < pf, sx = side ? Math.sign(l) || 1 : 0, sf = side ? 0 : Math.sign(f) || 1, nx = c * sx + s * sf, nz = -s * sx + c * sf; const rv = (player.v * Math.sin(h) - v.v * s) * nx + (player.v * Math.cos(h) - v.v * c) * nz; if (soft(v)) return { soft: true, v, nx, nz, deep: Math.min(.06, side ? pl : pf), speed: 0 }; return { v, nx, nz, deep: side ? pl : pf, speed: -rv, side }; }
     }
     { const P = City.plaza, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz), r = P.post + .5; if (d < r) { const nx = dx / (d || 1), nz = dz / (d || 1); return { post: true, side: true, nx, nz, deep: r - d, speed: Math.min(3.5, -player.v * (Math.sin(h) * nx + Math.cos(h) * nz)) }; } }
     if (cow.visible) { const dx = x - cow.position.x, dz = z - cow.position.z, d = Math.hypot(dx, dz); if (d < 1.75) return { cow: true, nx: dx / d, nz: dz / d, deep: 1.75 - d, speed: -(player.v * Math.sin(h) * dx / d + player.v * Math.cos(h) * dz / d) }; }
     return null;
   }
   /* slow vehicle straight ahead of the bike during an argument */
-  const blocker = () => { if (!ev || !ev.ctrl || ev.ctrl.st === 'yield') return null; const s = Math.sin(player.h), c = Math.cos(player.h), dx = ev.x - player.x, dz = ev.z - player.z, f = dx * s + dz * c - ev.L / 2 - 1.1, l = Math.abs(dx * c - dz * s); return f > -1 && f < 12 && l < ev.W / 2 + .9 ? { gap: f, v: ev.kind === 'uncle' ? 0 : ev.v } : null; };
-  return { init, reset, update, night, hit, blocker, answer, startEvent, respawn, list, ASK, walk, get ev() { return ev; }, get cow() { return cow; }, police, policeNear: () => police.some(p => Math.hypot(p.position.x - player.x, p.position.z - player.z) < 34), quiet: q => { quiet = q; }, clear() { while (list.length) kill(list[0]); ev = null; order = null; cow.visible = false; crossers.forEach(c => { c.on = false; c.p.visible = false; }); } };
+  const blocker = () => { if (!ev || !ev.ctrl || soft(ev) || ev.ctrl.st === 'yield') return null; const s = Math.sin(player.h), c = Math.cos(player.h), dx = ev.x - player.x, dz = ev.z - player.z, f = dx * s + dz * c - ev.L / 2 - 1.1, l = Math.abs(dx * c - dz * s); return f > -1 && f < 12 && l < ev.W / 2 + .9 ? { gap: f, v: ev.kind === 'uncle' ? 0 : ev.v } : null; };
+  return { soft, init, reset, update, night, hit, blocker, answer, startEvent, respawn, list, ASK, walk, get ev() { return ev; }, get cow() { return cow; }, police, policeNear: () => police.some(p => Math.hypot(p.position.x - player.x, p.position.z - player.z) < 34), quiet: q => { quiet = q; }, clear() { while (list.length) kill(list[0]); ev = null; order = null; cow.visible = false; crossers.forEach(c => { c.on = false; c.p.visible = false; }); } };
 })();
