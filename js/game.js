@@ -35,7 +35,11 @@ const Game = (() => {
     if (o.gag === 'cake') { bare.visible = true; friend.J.head.children[0].visible = false; }
     if (o.gag === 'saree') { const g = new THREE.PlaneGeometry(.62, 2.3, 5, 14), c = []; for (let i = 0; i < g.attributes.position.count; i++) { const x = g.attributes.position.getX(i), k = col(Math.abs(x) > .24 ? '#f2c14a' : '#c2184b'); c.push(k.r, k.g, k.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); cape = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); cape.scale.setScalar(1 / HEAD); friend.J.head.add(cape); }
   }
+  /* the opening picture: the two friends circling the RS Puram clock on the way to the party */
+  let loop = 2.2; const LOOP = 6.4;
+  function parade(dt) { loop += dt * .3; const c = City.tower; b.x = c.x + Math.cos(loop) * LOOP; b.z = c.z + Math.sin(loop) * LOOP; b.y = 0; b.slope = 0; b.dir = 1; b.h = b.vh = Math.atan2(-Math.sin(loop), Math.cos(loop)); b.v = 6; b.steer = .3; }
   function animate(dt) {
+    if (state === 'menu') parade(dt);
     const t = clock, r = b.v / VMAX; rig.position.set(b.x, b.y, b.z); rig.rotation.set(-Math.atan(b.slope * b.dir), b.h, 0, 'YXZ'); const lean = clamp(-b.steer * r * .62, -.6, .6); b.lean += (lean - b.lean) * Math.min(1, dt * 9);
     rig.body.rotation.z = -b.lean * -1 + (run.crash > 0 ? 0 : Math.sin(t * 23) * .003 * r); rig.body.position.y = Math.abs(Math.sin(t * 17)) * .012 * r; rig.fork.rotation.y = -b.steer * .32 * (1 - r * .6); rig.w1.rotation.x += b.v * dt / .35; rig.w2.rotation.x += b.v * dt / .35;
     poseRide(rider, true); poseRide(friend, false); rider.J.hips.rotation.z = -b.lean * .15; friend.J.hips.rotation.z = -b.lean * .35; friend.J.head.rotation.y = -b.steer * .3; rider.J.head.rotation.y = -b.steer * .35;
@@ -44,6 +48,7 @@ const Game = (() => {
     danceT -= dt; if (danceT > 0) { const s = Math.sin(t * 9); pose(friend, 'armL', -2.6 + s * .4, 0, .4 + s * .3); pose(friend, 'armR', -2.6 - s * .4, 0, -.4 + s * .3); friend.J.hips.rotation.z = s * .2; friend.J.head.rotation.z = s * .2; }
     const o = run.order; if (run.has && o) { if (o.gag === 'trophy') { pose(friend, 'armR', -2.95, 0, -.12 + Math.sin(t * 5) * .1); pose(friend, 'foreR', 0); } if (o.name === 'Wedding ring') { pose(friend, 'armR', -1.5, 0, -.5 + Math.sin(t * 24) * .06); pose(friend, 'foreR', -1.1); }
       if (cape) { const p = cape.geometry.attributes.position, a = p.array; for (let i = 0; i < p.count; i++) { const row = Math.floor(i / 6), k = row / 14, x = (i % 6) / 5 - .5; a[i * 3] = x * .6 + Math.sin(t * 9 - k * 7) * .16 * k; if (k < .3) { const q = k / .3; a[i * 3 + 1] = -.02 + Math.sin(q * 1.7) * .52; a[i * 3 + 2] = .31 - q * .36; } else { const q = (k - .3) / .7; a[i * 3 + 1] = .48 - q * (.9 - r * .7) + Math.sin(t * 11 - q * 6) * .13 * q; a[i * 3 + 2] = -.05 - q * (.5 + r * 1.6); } } p.needsUpdate = true; cape.geometry.computeVertexNormals(); } }
+    if (state === 'menu') { pose(friend, 'armR', -2.75, 0, -.4 + Math.sin(t * 7) * .32); pose(friend, 'foreR', -.3); friend.J.head.rotation.y = -.35; rider.J.head.rotation.y = -.2; }
     if (run.crash > 0) { const k = 1 - run.crash / 3; const up = Math.sin(clamp(k * 1.6, 0, 1) * Math.PI); rig.body.rotation.z = k < .75 ? clamp(k * 5, 0, 1) * 1.25 : (1 - k) * 5; rig.rotation.y += spin * clamp(k * 2, 0, 1); friend.position.y = .1 + up * 1.5; friend.rotation.x = -clamp(k * 1.6, 0, 1) * TAU; rider.position.y = .03 + up * .8; pose(friend, 'armL', -2.8, 0, .7); pose(friend, 'armR', -2.8, 0, -.7); } else { friend.position.y = .1; friend.rotation.x = 0; rider.position.y = .03; }
   }
 
@@ -177,8 +182,8 @@ const Game = (() => {
 
   /* ---------- menu and pause ---------- */
   function menu() {
-    fresh(); makeRig(); state = 'menu'; lesson = null; away = null; if (taxi) { scene.remove(taxi); taxi = null; } Traffic.clear(); UI.clearBubble(); UI.ride(false); City.edges.forEach(e => { e.closed = false; }); City.showClosed(); City.setSky('sunset'); Sound.rain(0); Sound.crowd(0); Sound.music('menu'); cone.visible = false; beam.visible = ring.visible = false; chev.forEach(c => { c.visible = false; }); if (customer) customer.visible = false; if (helper) helper.visible = false; path = null;
-    const e = City.byId['CC1-CC2']; setBike(e, e.len * .42, -1, e.hw * .55); UI.start({ play: () => { Sound.start(); UI.save.get('learned', false) ? begin() : learn(begin); }, learn: () => learn(menu), shop: garage, credits: () => { state = 'credits'; UI.credits(menu); } }, UI.save.get('best', 0));
+    fresh(); makeRig(); state = 'menu'; lesson = null; away = null; if (taxi) { scene.remove(taxi); taxi = null; } Traffic.clear(); UI.clearBubble(); UI.ride(false); City.edges.forEach(e => { e.closed = false; }); City.showClosed(); City.setSky('night'); R.toneMappingExposure = 2; Sound.rain(0); Sound.crowd(0); Sound.music('menu'); cone.visible = false; beam.visible = ring.visible = false; chev.forEach(c => { c.visible = false; }); if (customer) customer.visible = false; if (helper) helper.visible = false; path = null;
+    parade(0); camP.set(0, -99, 0); UI.start({ play: () => { Sound.start(); UI.save.get('learned', false) ? begin() : learn(begin); }, learn: () => learn(menu), shop: garage, credits: () => { state = 'credits'; UI.credits(menu); } }, UI.save.get('best', 0));
   }
   function pause() { if (state !== 'ride' && state !== 'learn') return; before = state; state = 'pause'; Sound.engine(0, 1, 0, false); Sound.pause(true); UI.paused({ go: resume, home: () => { Sound.pause(false); menu(); } }); }
   function resume() { Sound.pause(false); state = before; UI.screen(); if (lesson) { lesson.n--; lesson.done = true; } }
@@ -190,6 +195,7 @@ const Game = (() => {
     if (live) { camH = wrap(camH + wrap(b.h - camH) * Math.min(1, dt * 4.2)); const D = (tall ? 6.6 : 6) + b.v * .07, H = tall ? 3.5 : 2.75, s = Math.sin(camH), c = Math.cos(camH); want.set(b.x - s * D, b.y + H + b.slope * -b.dir * 0, b.z - c * D); at.set(b.x + s * 5, b.y + (tall ? 1.1 : 1.25) + b.slope * b.dir * 4, b.z + c * 5); }
     else if (state === 'door' || state === 'done') { const z = zone; want.set(z.x - z.lx * 4.6 + z.dx * 3.4, z.y + 2.25, z.z - z.lz * 4.6 + z.dz * 3.4); at.set(z.x + z.lx * 1.9, z.y + 1.35, z.z + z.lz * 1.9); }
     else if (state === 'home') { const p = taxi.userData.p; want.set(p.x - p.lx * 9 - p.dx * 7, 2.6, p.z - p.lz * 9 - p.dz * 7); at.set(p.x + p.lx * 4 + p.dx * 5, tall ? 6 : 4, p.z + p.lz * 4 + p.dz * 5); }
+    else if (state === 'menu') { const c = City.tower, q = loop + .5 + Math.sin(clock * .21) * .05, D = tall ? 12.6 : 10.2; want.set(c.x + Math.cos(q) * D, tall ? 1.7 : 1.3, c.z + Math.sin(q) * D); let fx = b.x - want.x, fz = b.z - want.z; const l = Math.hypot(fx, fz), side = tall ? 0 : 2.5; fx /= l; fz /= l; at.set(b.x + fz * side, tall ? 2.4 : 2.15, b.z - fx * side); camP.copy(want); camL.copy(at); }
     else { const a = b.h + .62 + Math.sin(clock * .16) * .28, D = tall ? 5.4 : 4.7; want.set(b.x + Math.sin(a) * D, 1.65, b.z + Math.cos(a) * D); at.set(b.x, tall ? .75 : .95, b.z); if (!tall && state === 'menu') { const r = 1.55; at.x -= Math.cos(a) * r; at.z += Math.sin(a) * r; } }
     if (camP.y < -50) { camP.copy(want); camL.copy(at); } const k = live ? 1 : Math.min(1, dt * 3.5); if (live && dt) { camP.x = want.x; camP.z = want.z; camP.y += (want.y - camP.y) * Math.min(1, dt * 9); camL.copy(at); } else { camP.lerp(want, k); camL.lerp(at, k); }
     cam.position.copy(camP); if (shake > 0) { cam.position.x += Math.sin(clock * 71) * shake * .16; cam.position.y += Math.sin(clock * 93) * shake * .13; } cam.fov += ((tall ? 70 : 57) + (live ? b.v / VMAX * 9 : 0) - cam.fov) * Math.min(1, dt * 4 + .02); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.lookAt(camL);
