@@ -175,6 +175,6 @@ const Traffic = (() => {
   /* slow vehicle straight ahead of the bike during an argument */
   const blocker = () => { if (!ev || !ev.ctrl || soft(ev) || ev.ctrl.st === 'yield') return null; const s = Math.sin(player.h), c = Math.cos(player.h), dx = ev.x - player.x, dz = ev.z - player.z, f = dx * s + dz * c - ev.L / 2 - 1.1, l = Math.abs(dx * c - dz * s); return f > -1 && f < 12 && l < ev.W / 2 + .9 ? { gap: f, v: ev.kind === 'uncle' ? 0 : ev.v } : null; };
   /* how close the nearest bus is, from 0 (not heard) to 1 (beside you) */
-  const busNear = () => { let k = 0; for (const v of list) if (v.type === 'bus') k = Math.max(k, 1 - (Math.hypot(v.x - player.x, v.z - player.z) - 8) / 50); return Math.min(1, k); };
+  const busNear = () => { let k = 0; for (const v of list) if (v.type === 'bus') k = Math.max(k, 1 - (Math.hypot(v.x - player.x, v.z - player.z) - 8) / 34); return Math.min(1, k); };
   return { busNear, soft, init, reset, update, night, hit, blocker, answer, startEvent, respawn, list, ASK, walk, get ev() { return ev; }, get cow() { return cow; }, police, policeNear: () => police.some(p => Math.hypot(p.position.x - player.x, p.position.z - player.z) < 34), quiet: q => { quiet = q; }, clear() { while (list.length) kill(list[0]); ev = null; order = null; cow.visible = false; crossers.forEach(c => { c.on = false; c.p.visible = false; }); } };
 })();

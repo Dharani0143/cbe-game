@@ -37,6 +37,9 @@ const Game = (() => {
   }
   /* the opening picture: the two friends circling the RS Puram clock on the way to the party */
   let loop = 2.2; const LOOP = 6.4;
+  /* which part of town the rider is in: each has its own bus song */
+  const AREAS = ['G', 'CC2', 'H3', 'B2', 'U', 'AS', 'R2', 'D2', 'M2', 'W2'];
+  const areaAt = () => AREAS.reduce((best, id, i) => { const n = City.nodes[id], d = Math.hypot(n.x - b.x, n.z - b.z); return d < best[1] ? [i, d] : best; }, [0, 1e9])[0];
   function parade(dt) { loop += dt * .3; const c = City.tower; b.x = c.x + Math.cos(loop) * LOOP; b.z = c.z + Math.sin(loop) * LOOP; b.y = 0; b.slope = 0; b.dir = 1; b.h = b.vh = Math.atan2(-Math.sin(loop), Math.cos(loop)); b.v = 6; b.steer = .3; }
   function animate(dt) {
     if (state === 'menu') parade(dt);
@@ -230,7 +233,7 @@ const Game = (() => {
     if (state === 'party') { if (away) { away.t -= dt; if (away.t <= 0) { if (!away.snapped) selfie(); else { const p = away.photo; away = null; homeward(p); return; } } } Party.update(dt, innerWidth / innerHeight); R.render(Party.scene, Party.cam); UI.placeBubbles(dt, Party.cam); return; }
     animate(dt); if (state === 'ride' || state === 'learn') { extras(dt); UI.hud(hudData()); mapNext -= dt; if (mapNext <= 0) { mapNext = .07; UI.map(b, steps, zone && { x: zone.x, z: zone.z, color: run.color }, Traffic.list); } } else if (state === 'door') { extras(dt); dogs.forEach(d => { d.position.y = b.y; }); }
     if (state === 'home') { const T = taxi.userData; T.k += dt * (T.k < -1 ? 3.5 : T.k < 0 ? .5 : 5); const k = T.k > 90 ? (T.k = -7) : T.k; taxi.position.set(T.p.x + T.p.dx * k - T.p.lx, 0, T.p.z + T.p.dz * k - T.p.lz); taxi.rotation.y = Math.atan2(T.p.dx, T.p.dz); }
-    const live = state === 'ride' || state === 'learn'; Sound.engine(b.v, VMAX, !UI.read().brake, live && run.crash <= 0); Sound.busSong(state === 'ride' ? Traffic.busNear() : 0); camera(dt); guide(); City.update(dt, cam, rig.position); R.shadowMap.needsUpdate = (shadowTick = !shadowTick); R.render(scene, cam); UI.placeBubbles(dt, cam);
+    const live = state === 'ride' || state === 'learn'; Sound.engine(b.v, VMAX, !UI.read().brake, live && run.crash <= 0); Sound.busSong(state === 'ride' ? Traffic.busNear() : 0, areaAt()); camera(dt); guide(); City.update(dt, cam, rig.position); R.shadowMap.needsUpdate = (shadowTick = !shadowTick); R.render(scene, cam); UI.placeBubbles(dt, cam);
   }
   const size = { w: 0, h: 0 };
   /* drop detail when the device cannot keep up */

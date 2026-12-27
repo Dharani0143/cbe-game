@@ -27,33 +27,46 @@ const Sound = (() => {
   const TUNE = [[0, , 4, 5, , 7, 9, , 7, 5, 4, 5], [7, , 7, 9, 12, , 9, 7, 5, 4, , 0], [12, , 12, 14, , 12, 9, , 7, 9, 12, 9], [7, 5, 4, 5, , 4, 0, , -3, 0, , null], [0, 4, 7, 9, , 7, 5, 7, 5, 4, , 0], [9, , 12, 14, 16, 14, 12, , 9, 7, , 9], [16, , 14, 12, , 14, 12, 9, 7, 9, , 7], [5, 7, 5, 4, , -3, 0, , 0, , , null]];
   const BASS = [0, 0, 9, 0, 5, 9, 7, 0];
   function reed(n, t, d) { const f = N(n), o = ac.createOscillator(), o2 = ac.createOscillator(), b = ac.createBiquadFilter(), g = gain(0, music), l = ac.createOscillator(), lg = gain(f * .012, o.frequency); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .05); o2.frequency.value = f * 2.003; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = .8; l.frequency.value = 5.8; l.connect(lg); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.24, t + .03); g.gain.setValueAtTime(.2, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(b); o2.connect(gain(.25, b)); b.connect(g); for (const x of [o, o2, l]) { x.start(t); x.stop(t + d + .05); } }
-  /* the song a town bus plays: our own tune with a fast kuthu beat, heard through its small speaker */
-  let busG = null, busAt = 0, busStep = 0, busLevel = 0;
-  const HOOK = [12, , 12, 14, 16, , 14, 12, 9, , 9, 12, 14, , , , 16, , 16, 19, 16, 14, 12, , 14, 12, 9, 7, 9, , , , 7, 9, 12, , 12, 9, 14, , 12, 9, 7, 4, 7, , 9, , 12, , 14, 16, 14, 12, 9, 12, 7, , 4, 7, 0, , , ];
+  /* the songs government buses play: ten tunes of our own, one for each part of town, heard through a small speaker.
+     step = seconds, notes are steps above Sa (an empty place holds), kick / clap = beats out of 16 */
+  let busG = null, busAt = 0, busStep = 0, busLevel = 0, song = 0;
+  const BEAT = { kuthu: [[0, 4, 8, 11, 12], [3, 6, 10, 13, 14]], dappan: [[0, 3, 6, 8, 11, 14], [4, 12]], melody: [[0, 8, 10], [4, 12]], folk: [[0, 6, 8, 14], [2, 4, 10, 12]] };
+  const SONGS = [
+    { step: .125, beat: 'kuthu', wave: 'sawtooth', notes: [12, , 12, 14, 16, , 14, 12, 9, , 9, 12, 14, , , , 16, , 16, 19, 16, 14, 12, , 14, 12, 9, 7, 9, , , ,] },
+    { step: .17, beat: 'melody', wave: 'triangle', notes: [4, , , 7, 9, , 12, , 11, , 9, , 7, , , , 9, , , 12, 14, , 16, , 14, 12, 9, , 12, , , ,] },
+    { step: .115, beat: 'dappan', wave: 'square', notes: [0, 0, 3, 5, , 5, 7, , 5, 3, 0, , -2, 0, , , 7, 7, 10, 12, , 12, 10, 7, 5, 7, 3, , 0, , , ,] },
+    { step: .14, beat: 'folk', wave: 'sawtooth', notes: [7, 9, 7, 4, 2, , 4, 7, 9, , 12, 9, 7, , , , 2, 4, 2, 0, -3, , 0, 2, 4, , 7, 4, 2, , 0,] },
+    { step: .155, beat: 'melody', wave: 'sawtooth', notes: [0, , 3, , 5, 8, , 10, 12, , , 10, 8, , 5, , 3, , 5, 8, 10, , 8, 5, 3, , 0, , , , , ,] },
+    { step: .12, beat: 'kuthu', wave: 'square', notes: [12, 11, 9, , 12, 11, 9, , 7, , 9, 11, 12, , , , 16, 14, 12, , 14, 12, 11, , 9, 7, 9, 11, 12, , 12,] },
+    { step: .13, beat: 'dappan', wave: 'sawtooth', notes: [5, , 9, 12, , 9, 5, , 7, , 10, 14, , 10, 7, , 9, , 12, 16, 17, , 16, 12, 14, , 12, 9, 5, , , ,] },
+    { step: .16, beat: 'folk', wave: 'triangle', notes: [9, , 7, 9, 12, , , , 14, 12, 9, 7, 4, , , , 7, , 4, 7, 9, , 12, 9, 7, 4, 2, 4, 0, , , ,] },
+    { step: .108, beat: 'kuthu', wave: 'sawtooth', notes: [0, 4, 7, , 0, 4, 7, , 9, 7, 4, , 2, 4, 0, , 12, 9, 7, , 12, 9, 7, , 16, 14, 12, 9, 12, , , ,] },
+    { step: .145, beat: 'dappan', wave: 'square', notes: [7, , 8, 7, 5, , 4, 5, 7, , 12, , 8, 7, , , 5, , 7, 5, 4, , 1, 4, 5, 4, 1, , 0, , , ,] }];
   function busTick() {
-    if (!busG || busLevel < .03 || ac.state !== 'running') return; if (busAt < ac.currentTime) busAt = ac.currentTime + .05; const T = .125;
+    if (!busG || busLevel < .03 || ac.state !== 'running') return; if (busAt < ac.currentTime) busAt = ac.currentTime + .05; const S = SONGS[song], T = S.step, [kick, clap] = BEAT[S.beat];
     while (busAt < ac.currentTime + .16) {
-      const t = busAt, s = busStep % 16, n = HOOK[busStep % HOOK.length];
-      if (s % 4 === 0 || s === 11) { tone(140, 55, .14, 1, 'sine', t, busG); } if ([3, 6, 10, 13, 14].includes(s)) burst(1700, 1.6, .06, .7, 'bandpass', t, busG); if (s % 2) burst(7600, 5, .03, .18, 'bandpass', t, busG);
-      if (n !== undefined) { const f = N(n); tone(f * .97, f, T * 1.7, .3, 'sawtooth', t, busG, .02); tone(f * 2, f * 2, T, .07, 'square', t, busG); }
+      const t = busAt, s = busStep % 16, n = S.notes[busStep % 32];
+      if (kick.includes(s)) tone(140, 55, .14, 1, 'sine', t, busG); if (clap.includes(s)) burst(1700, 1.6, .06, .7, 'bandpass', t, busG); if (s % 2) burst(7600, 5, .03, .18, 'bandpass', t, busG);
+      if (n !== undefined) { const f = N(n); tone(f * .97, f, T * 1.7, S.wave === 'triangle' ? .55 : .3, S.wave, t, busG, .02); tone(f * 2, f * 2, T, .07, 'square', t, busG); }
       if (s % 4 === 2) { const f = N([0, 0, 5, 7][Math.floor(busStep / 16) % 4] - 24); tone(f, f, .18, .5, 'triangle', t, busG); }
       busStep++; busAt += T;
     }
   }
-  function busSong(k) {
+  function busSong(k, area = 0) {
     if (!ac) return; if (!busG) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .45; f.connect(master); busG = gain(0, f); }
-    k = Math.max(0, k); if (Math.abs(k - busLevel) < .02 && k !== 0) return; if (k === busLevel) return; busLevel = k; busG.gain.setTargetAtTime(k * .75, ac.currentTime, .25); music.gain.setTargetAtTime(.3 * (1 - k * .85), ac.currentTime, .3);
+    k = Math.max(0, k); if (busLevel < .03 && k >= .03) { song = area % SONGS.length; busStep = 0; } /* a new bus starts its own song */
+    if (Math.abs(k - busLevel) < .02 && k !== 0) return; if (k === busLevel) return; busLevel = k; busG.gain.setTargetAtTime(k * .75, ac.currentTime, .25); music.gain.setTargetAtTime(.3 * (1 - k * .85), ac.currentTime, .3);
   }
   function tick() {
     if (ac) busTick();
-    if (mode === 'off' || ac.state !== 'running') { next = Math.max(next, ac.currentTime + .05); return; } if (next < ac.currentTime - .3) next = ac.currentTime + .05;
+    if (mode === 'off' || mode === 'ride' || ac.state !== 'running') /* on the road the only song is the one from a government bus */ { next = Math.max(next, ac.currentTime + .05); return; } if (next < ac.currentTime - .3) next = ac.currentTime + .05;
     const T = mode === 'party' ? .148 : mode === 'hurry' ? .14 : tempo;
     while (next < ac.currentTime + .16) {
       const bar = Math.floor(step / 12) % 16, s = step % 12, t = next, party = mode === 'party';
       if (s === 0 || s === 6 || (s === 10 && bar % 2)) LOW(t); if ([2, 3, 5, 8, 9, 11].includes(s)) HIGH(t, [3, 9].includes(s) ? .55 : .28); if (s % 3 === 0 || party) TING(t, s % 3 ? .05 : .12); if (bar % 4 === 3 && s > 6) HIGH(t + T / 2, .3);
       if (party && s % 3 === 0) { tone(120, 45, .16, .9, 'sine', t, music); }
       if (s % 6 === 0) tone(N(BASS[bar % 8] - 24), N(BASS[bar % 8] - 24), T * 4, .5, 'triangle', t, music);
-      const play = party || mode === 'menu' || bar > 3 && bar % 8 < 6; if (play) { const n = TUNE[bar % 8][s]; if (n !== undefined && n !== null) { let k = 1; while (s + k < 12 && TUNE[bar % 8][s + k] === undefined) k++; reed(n, t, T * k * .95); } }
+      const play = party || mode === 'menu'; if (play) { const n = TUNE[bar % 8][s]; if (n !== undefined && n !== null) { let k = 1; while (s + k < 12 && TUNE[bar % 8][s + k] === undefined) k++; reed(n, t, T * k * .95); } }
       step++; next += T;
     }
   }
