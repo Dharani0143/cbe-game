@@ -138,9 +138,13 @@ const Game = (() => {
 
   /* ---------- the flow of one game ---------- */
   function fresh() { away = null; if (taxi) { scene.remove(taxi); taxi = null; } Object.assign(run, { i: 0, money: 0, tips: 0, anger: 0, hoarse: false, has: false, order: null }); }
-  function begin() { fresh(); makeRig(); const e = City.byId['CC1-CC2']; setBike(e, e.len * .72, 1, e.hw * .34); camH = b.h; nextOrder(); }
+  /* a new sequence for every game; the party is always last */
+  let seq = ORDERS.map((_, i) => i), firstWas = -1;
+  function deal() { seq = ORDERS.map((_, i) => i); if (!api.shuffle) return; const n = seq.length - 1; do for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; } while (seq[0] === firstWas); firstWas = seq[0]; }
+  function begin() { fresh(); deal(); makeRig(); const e = City.byId['CC1-CC2']; setBike(e, e.len * .72, 1, e.hw * .34); camH = b.h; nextOrder(); }
   function nextOrder() {
-    const o = ORDERS[run.i]; run.order = o; Object.assign(run, { time: ORDER_TIME, has: false, hits: 0, crash: 0, hold: 0, freeze: 0, said: {}, after: 0, turn: null, spoke: null, bumped: 0 }); trail = []; chat = null; state = 'order'; carry(false); UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music(o.final ? 'party' : 'ride'); Sound.ring();
+    const k = seq[run.i], o = ORDERS[k]; run.order = o; /* a shuffled order starts where it always did, so two minutes stay enough */
+    if (api.shuffle) { if (k) { const p = City.place(ORDERS[k - 1].drop); b.e = p.e; b.s = p.s; } else { b.e = City.byId['CC1-CC2']; b.s = b.e.len * .72; } b.v = 0; } Object.assign(run, { time: ORDER_TIME, has: false, hits: 0, crash: 0, hold: 0, freeze: 0, said: {}, after: 0, turn: null, spoke: null, bumped: 0 }); trail = []; chat = null; state = 'order'; carry(false); UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music(o.final ? 'party' : 'ride'); Sound.ring();
     if (o.final) { makeRig(true); setTarget(City.place(o.drop), '#ff3fa4'); if (helper) { scene.remove(helper); helper = null; } if (customer) scene.remove(customer); customer = null; } else { setTarget(pickAt(o), '#2fd06f'); person(['conductor', 'lady', 'auto', 'dude'][run.i % 4], zone, 'h'); person(o.who.split(' ')[0], City.place(o.drop), 'c'); }
     City.showClosed(); faceRoute(); snap(); UI.order(o, run.i, () => { Sound.start(); Traffic.reset(o); Traffic.night(!!City.sky.lamp); state = 'ride'; UI.screen(); UI.ride(true); tNext = 0; plan(1); });
   }
@@ -165,7 +169,7 @@ const Game = (() => {
   function selfie() { Party.selfie(); Party.update(0, innerWidth / innerHeight); const a = Party.cam.aspect; Party.cam.aspect = 1080 / 590; Party.cam.fov = 46; Party.cam.updateProjectionMatrix(); const size = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio(); R.setPixelRatio(1); R.setSize(1080, 590, false); R.render(Party.scene, Party.cam); const c = document.createElement('canvas'); c.width = 1080; c.height = 590; c.getContext('2d').drawImage(R.domElement, 0, 0); R.setPixelRatio(pr); R.setSize(size.x, size.y, false); Party.cam.aspect = a; Sound.shutter(); UI.shutter(); away = { t: 3.2, photo: c, snapped: true }; }
   function homeward(photo) {
     state = 'home'; const h = City.hotel, p = City.place(['R2', 'R3', .5, -1]); makeRig(true); rider.visible = friend.visible = false; b.x = p.px; b.z = p.pz; b.y = 0; b.h = Math.atan2(p.dx, p.dz); b.v = 0; if (taxi) scene.remove(taxi); taxi = makeVehicle('auto'); scene.add(taxi); taxi.userData.p = p; taxi.userData.k = -7; Sound.crowd(.3);
-    const show = () => UI.ending(run, { again: begin, home: menu, share: () => UI.share(UI.card(3000, PARTY[4][1], photo, true), UI.shareText(3000, true), show) }); show();
+    const show = () => UI.ending(run, { again: begin, home: menu, share: () => UI.share(UI.card(3000, PARTY[2][1], photo, true), UI.shareText(3000, true), show) }); show();
   }
   function grabPhoto() { R.render(scene, cam); const c = document.createElement('canvas'), w = R.domElement.width, h = R.domElement.height, k = Math.min(1, 1080 / w); c.width = w * k; c.height = h * k; c.getContext('2d').drawImage(R.domElement, 0, 0, c.width, c.height); return c; }
 
@@ -175,8 +179,8 @@ const Game = (() => {
     const end = () => { lesson = null; UI.save.set('learned', true); Traffic.clear(); then(); }; lesson = { n: -1, t: 0, l: 0, r: 0, end, done: true };
   }
   function teach(dt) {
-    const L = lesson, i = UI.read(); L.t += dt; quiet -= dt; if (L.done) { L.done = false; L.n++; L.t = 0; if (L.n > 0) Sound.pick(); const T = UI.isTouch; if (L.n === 0) UI.learn('Steer left and right', T ? 'Slide your left thumb. The bike speeds up on its own.' : 'Use A and D or the arrow keys. The bike speeds up on its own.', L.end); if (L.n === 1) UI.learn('Now brake', T ? 'Hold the red button.' : 'Hold S or the down arrow.', L.end); if (L.n === 2) UI.learn('Shout at the share auto', `He cuts in ahead. Pick ${T ? 'Hot' : 'Hot (2)'} while the white line is in the green.`, L.end); if (L.n === 3) UI.learn('Ready!', 'The right shout clears the road.', L.end); }
-    if (L.n === 0) { if (i.steer < -.3) L.l += dt; if (i.steer > .3) L.r += dt; if (L.l > .25 && L.r > .25) L.done = true; } if (L.n === 1 && i.brake && b.v < 6) L.done = true; if (L.n === 2 && !Traffic.ev && L.t > 1.2 && b.v > 7 && b.e.len - (b.dir > 0 ? b.s : b.e.len - b.s) > 90) Traffic.startEvent('auto'); if (L.n === 3 && L.t > 2.2) L.end();
+    const L = lesson, i = UI.read(); L.t += dt; quiet -= dt; if (L.done) { L.done = false; L.n++; L.t = 0; if (L.n > 0) Sound.pick(); const T = UI.isTouch; if (L.n === 0) UI.learn('Steer left and right', T ? 'Slide your left thumb. The bike speeds up on its own.' : 'Use A and D or the arrow keys. The bike speeds up on its own.', L.end); if (L.n === 1) UI.learn('Now brake', T ? 'Hold the red button.' : 'Hold S or the down arrow.', L.end); if (L.n === 2) UI.learn('Shout at the wrong-side uncle', `He is an elder. Pick ${T ? 'Polite' : 'Polite (1)'} while the white line is in the green.`, L.end); if (L.n === 3) UI.learn('Ready!', 'The right shout clears the road.', L.end); }
+    if (L.n === 0) { if (i.steer < -.3) L.l += dt; if (i.steer > .3) L.r += dt; if (L.l > .25 && L.r > .25) L.done = true; } if (L.n === 1 && i.brake && b.v < 6) L.done = true; if (L.n === 2 && !Traffic.ev && L.t > 1.2 && b.v > 7 && b.e.len - (b.dir > 0 ? b.s : b.e.len - b.s) > 90) Traffic.startEvent('uncle'); if (L.n === 3 && L.t > 2.2) L.end();
     if (path.dist(b.e, b.s) < 40) path = City.route(City.place(path.target.e.a === 'CC3' ? ['G', 'B1', .5, -1] : ['CC3', 'H4', .5, -1]));
   }
 
@@ -248,7 +252,7 @@ const Game = (() => {
   }
   function horn() { Sound.horn(wear.horn); const s = Math.sin(b.h), c = Math.cos(b.h); for (const v of Traffic.list) if (v.e && !v.ctrl) { const dx = v.x - b.x, dz = v.z - b.z, f = dx * s + dz * c; if (f > 0 && f < 22 && Math.abs(dx * c - dz * s) < 2.5 && Math.cos(v.h - b.h) > .5 && !v.turn) v.tlat = Math.min(v.e.hw - v.W / 2 - .4, v.lat + 2.4); } }
 
-  const api = { boot, manual: false, step, tickAll, picture, b, run, get state() { return state; }, get steps() { return steps; }, get path() { return path; }, get zone() { return zone; }, get room() { return room; }, shout, begin, menu, nextOrder, party, finish, hurt: crash, get R() { return R; }, get cam() { return cam; }, get scene() { return scene; }, get level() { return level; }, low };
+  const api = { boot, shuffle: true, manual: false, step, tickAll, picture, b, run, get state() { return state; }, get steps() { return steps; }, get path() { return path; }, get zone() { return zone; }, get room() { return room; }, shout, begin, menu, nextOrder, party, finish, hurt: crash, get R() { return R; }, get cam() { return cam; }, get scene() { return scene; }, get level() { return level; }, low };
   return api;
 })();
 Game.boot();

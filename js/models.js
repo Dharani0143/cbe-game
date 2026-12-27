@@ -210,6 +210,13 @@ function makeBike(paint = '#c81e2d', flash = '#ffd23c') {
   for (const x of [.09, -.09]) { k.add(CYL, black, x, .62, -.3, .9, 0, 0, .02, .7, .02); k.add(CYL, black, x, .47, -.42, 1.47, 0, 0, .022, .6, .022); k.add(CYL, chrome, x * 1.35, .6, -.62, -.25, 0, 0, .036, .34, .036); }
   k.add(BOX, black, .22, .36, .1, 0, 0, 0, .16, .03, .06); k.add(BOX, black, -.22, .36, .1, 0, 0, 0, .16, .03, .06); k.add(BOX, black, .2, .42, -.33, 0, 0, 0, .14, .03, .06); k.add(BOX, black, -.2, .42, -.33, 0, 0, 0, .14, .03, .06);
   k.add(new THREE.TorusGeometry(.38, .05, 6, 14, 2.2), red, 0, .35, -.7, 0, Math.PI / 2, .0);
+  /* rear shock springs, chain case, grab rail, crash guard, stand, indicators and side panels */
+  for (const x of [.15, -.15]) { k.add(CYL, chrome, x, .58, -.64, -.28, 0, 0, .016, .44, .016); for (let i = 0; i < 9; i++) k.add(TUBE, i < 5 ? '#c9ccd2' : black, x, .43 + i * .034, -.597 - i * .0097, Math.PI / 2 - .28, 0, 0, .034, .034, .06); }
+  k.add(loft([[-.74, .018, .31, .4, 3], [-.45, .022, .32, .45, 3], [-.12, .02, .34, .48, 3]]), black, .15, 0, 0);
+  for (const s of [1, -1]) { k.add(CYL, chrome, s * .14, .92, -.62, Math.PI / 2 - .06, 0, 0, .014, .44, .014); k.add(CYL, chrome, s * .13, .86, -.82, -.5, 0, s * .1, .012, .14, .012);
+    k.add(CYL, black, s * .17, .5, .36, .5, 0, 0, .014, .34, .014); k.add(CYL, black, s * .14, .36, .42, 0, 0, Math.PI / 2, .014, .1, .014); k.add(CYL, black, s * .16, .72, -.9, 0, 0, Math.PI / 2, .012, .16, .012); k.add(BALL, '#e08a1e', s * .25, .72, -.9, 0, 0, 0, .038, .028, .05);
+    k.add(loft([[-.46, .008, .6, .76, 3], [-.34, .03, .55, .8, 3], [-.14, .032, .54, .78, 3], [-.04, .008, .6, .7, 3]]), red, s * .125, 0, 0); k.add(BOX, '#f4f1ea', s * .16, .69, -.26, .12, 0, 0, .004, .022, .24); k.add(BOX, flash, s * .161, .655, -.25, .12, 0, 0, .004, .012, .22); }
+  k.add(BOX, black, -.17, .24, -.12, .35, 0, .3, .03, .34, .03); k.add(CYL, black, 0, .98, .5, 0, 0, Math.PI / 2, .035, .2, .035);
   body.add(k.mesh());
   const fork = new THREE.Group(); fork.position.set(0, .98, .56); body.add(fork); g.fork = fork;
   const f = new Kit();
@@ -219,11 +226,15 @@ function makeBike(paint = '#c81e2d', flash = '#ffd23c') {
     f.add(CYL, chrome, s * .24, .27, -.09, 0, 0, s * -.3, .008, .28, .008); f.add(BALL, chrome, s * .29, .41, -.09, 0, 0, 0, .08, .055, .02); f.add(BALL, '#ff9a1a', s * .17, -.02, .1, 0, 0, 0, .035); }
   f.add(BALL, black, 0, 0, .1, 0, 0, 0, .125, .125, .13); f.add(BALL, chrome, 0, 0, .14, 0, 0, 0, .118, .118, .1); f.add(BALL, '#fff8dc', 0, 0, .175, 0, 0, 0, .1, .1, .075);
   f.add(new THREE.TorusGeometry(.38, .045, 6, 14, 1.7), red, 0, -.63, .24, 0, Math.PI / 2, .75);
+  f.add(CYL, black, 0, .17, .02, -.5, 0, 0, .075, .07, .075); f.add(CYL, '#eef2f4', 0, .208, 0, -.5, 0, 0, .058, .008, .058); f.add(BOX, '#c22016', .01, .214, -.006, -.5, .7, 0, .005, .004, .05);
+  for (const x of [.085, -.085]) { f.add(CYL, black, x, -.47, .185, -.36, 0, 0, .037, .3, .037); f.add(CYL, chrome, x, -.04, .03, -.36, 0, 0, .034, .2, .034); } f.add(BOX, '#e9e8e2', 0, -.12, .23, -.1, 0, 0, .2, .085, .012); f.add(BOX, black, .1, -.6, .2, -.36, 0, 0, .03, .09, .06);
   /* lemon and chilli for luck */
   f.add(BALL, '#e6e022', 0, -.17, .2, 0, 0, 0, .03, .035, .03); f.add(CONE, '#2f9a35', .012, -.24, .2, Math.PI, 0, .2, .012, .09, .012); f.add(CONE, '#2f9a35', -.012, -.24, .2, Math.PI, 0, -.2, .012, .09, .012);
   fork.add(f.mesh());
-  const wheel = () => { const w = new Kit(); w.add(new THREE.TorusGeometry(.29, .062, 10, 26), '#15151a', 0, 0, 0, 0, Math.PI / 2, 0); w.add(new THREE.TorusGeometry(.235, .02, 6, 24), chrome, 0, 0, 0, 0, Math.PI / 2, 0);
-    for (let i = 0; i < 6; i++) w.add(BOX, chrome, 0, 0, 0, i * Math.PI / 6, 0, 0, .012, .47, .012); w.add(CYL, eng, 0, 0, 0, 0, 0, Math.PI / 2, .055, .12, .055); w.add(CYL, '#777c84', .06, 0, 0, 0, 0, Math.PI / 2, .13, .012, .13); return w.mesh(); };
+  const wheel = () => { const w = new Kit(), alloy = '#b9bec4'; w.add(new THREE.TorusGeometry(.295, .06, 14, 44), '#15151a', 0, 0, 0, 0, Math.PI / 2, 0); w.add(new THREE.TorusGeometry(.298, .052, 6, 44), '#101012', 0, 0, 0, 0, Math.PI / 2, 0, 1.07, 1.07, .8); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; w.add(BOX, '#2a2a30', 0, Math.cos(a) * .353, Math.sin(a) * .353, a, 0, 0, .085, .012, .016); }
+    for (const x of [.028, -.028]) w.add(new THREE.TorusGeometry(.232, .013, 6, 44), chrome, x, 0, 0, 0, Math.PI / 2, 0); w.add(new THREE.CylinderGeometry(.233, .233, .05, 44, 1, true), alloy, 0, 0, 0, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = i % 2 ? .03 : -.03; w.add(CYL, chrome, x / 2, Math.cos(a) * .118, Math.sin(a) * .118, a, 0, 0, .0038, .232, .0038); }
+    w.add(CYL, eng, 0, 0, 0, 0, 0, Math.PI / 2, .048, .13, .048); w.add(CYL, chrome, 0, 0, 0, 0, 0, Math.PI / 2, .018, .2, .018); w.add(new THREE.TorusGeometry(.12, .024, 4, 30), '#8d9298', .052, 0, 0, 0, Math.PI / 2, 0, 1, 1, .25); for (let i = 0; i < 5; i++) w.add(BOX, '#8d9298', .05, 0, 0, i * Math.PI / 5, 0, 0, .008, .23, .02); return w.mesh(); };
   g.w1 = wheel(); g.w1.position.set(0, -.63, .25); fork.add(g.w1); g.w2 = wheel(); g.w2.position.set(0, .35, -.7); body.add(g.w2);
   return g;
 }
@@ -241,18 +252,32 @@ function scooterBody(k, c) {
 }
 const VEH = {
   bus(c = '#a3252c') {
-    const k = new Kit(), g = '#16222c';
-    k.add(profile([[-4.6, .5], [-4.6, 2.9], [-4.4, 3.15], [4.2, 3.15], [4.55, 2.8], [4.7, 1.5], [4.7, .5]], 2.45, .12), c);
-    k.add(BOX, '#d9cdb0', 0, 1.35, 0, 0, 0, 0, 2.5, .3, 9.3); k.add(BOX, '#f4c21c', 0, 1.12, 0, 0, 0, 0, 2.51, .1, 9.32);
-    for (let i = 0; i < 7; i++) for (const s of [1, -1]) { k.add(BOX, g, s * 1.235, 2.2, -3.8 + i * 1.12, 0, 0, 0, .03, .85, .98); if (i % 2 === 0) k.add(BALL, SKIN[i % 5], s * 1.2, 2.05, -3.8 + i * 1.12, 0, 0, 0, .14, .19, .16); }
-    k.add(BOX, g, 0, 2.08, 4.79, -.115, 0, 0, 2.2, 1.2, .06); k.add(BOX, c, 0, 2.08, 4.82, -.115, 0, 0, .05, 1.2, .05); for (const s of [.5, -.5]) k.add(BOX, '#17181c', s, 1.62, 4.87, -.115, 0, s, .5, .02, .02); k.add(BOX, g, 0, 2.3, -4.73, 0, 0, 0, 1.9, .75, .04); k.add(BOX, '#e9e8e2', 0, .82, 4.84, 0, 0, 0, .5, .13, .03); k.add(BOX, '#17181c', 0, 1.02, 4.83, 0, 0, 0, 1.1, .2, .04); for (const s of [1, -1]) { k.add(BOX, '#17181c', s * 1.38, 2.3, 4.7, 0, 0, 0, .2, .4, .05); k.add(BOX, '#17181c', s * 1.24, 2.5, 4.65, 0, 0, s * -.6, .3, .03, .03); }
-    k.add(BOX, '#111', 0, 2.89, 4.66, -.2, 0, 0, 1.9, .28, .08); for (let i = 0; i < 22; i++) k.add(BOX, '#e59a2a', -.7 + i * .066, 2.89 + Math.sin(i * 5) * .03, 4.71, -.2, 0, 0, .03, .07 + (i % 3) * .03, .01);
-    k.add(BOX, '#0f1114', 1.24, 1.55, 3.9, 0, 0, 0, .03, 2, .85); k.add(BOX, '#0f1114', 1.24, 1.55, -4, 0, 0, 0, .03, 2, .8);
-    seat(k, { shirt: '#b48a4e', skin: SKIN[1] }, 1.35, 1.3, -4, .95);
-    for (const s of [.85, -.85]) { k.add(BALL, '#fff6d0', s, .92, 4.82, 0, 0, 0, .15, .13, .05); k.add(BOX, '#c22016', s * 1.15, 1, -4.73, 0, 0, 0, .2, .3, .05); }
-    k.add(BOX, '#8d9298', 0, .55, 4.8, 0, 0, 0, 2.4, .22, .16); k.add(BOX, '#6b7078', 0, 3.25, -.5, 0, 0, 0, 1.7, .1, 5);
-    for (let i = 0; i < 9; i++) k.add(BALL, i % 2 ? '#ff9a1a' : '#ffe14a', -1 + i * .25, 1.5 - Math.sin(i / 8 * Math.PI) * .16, 4.86, 0, 0, 0, .055);
-    wheels(k, .5, .3, [-2.9, 3], 1.1); k.shade(.9); return { k, L: 9.6, W: 2.5 };
+    const k = new Kit(), g = '#16222c', cream = '#d9cdb0', chrome = '#c9ccd2', black = '#17181c', dark = '#26231f';
+    k.add(profile([[-4.6, .55], [-4.6, 1.72], [4.66, 1.72], [4.72, 1.5], [4.7, .55]], 2.45, .08), c);
+    k.add(profile([[-4.6, 2.62], [-4.5, 3.05], [-4.4, 3.15], [4.2, 3.15], [4.55, 2.82], [4.6, 2.62]], 2.45, .12), c);
+    k.add(BOX, cream, 0, 3.2, -.1, 0, 0, 0, 2.3, .08, 8.4); for (const s of [1, -1]) { k.add(BOX, chrome, s * 1.0, 3.36, -.6, 0, 0, 0, .05, .05, 6); for (let i = 0; i < 6; i++) k.add(BOX, chrome, s * 1.0, 3.28, -3.5 + i * 1.16, 0, 0, 0, .05, .14, .05); }
+    /* inside: seats, people and the far wall, seen through the open windows */
+    k.add(BOX, dark, 0, 2.17, -.1, 0, 0, 0, 1.1, .9, 8.9);
+    for (let i = 0; i < 7; i++) for (const s of [1, -1]) { const z = -3.7 + i * 1.1; k.add(BOX, '#2f4a3c', s * .82, 1.92, z - .26, 0, 0, 0, .62, .48, .08); if ((i * 3 + (s > 0 ? 1 : 0)) % 4) { const sk = SKIN[(i + (s > 0 ? 2 : 0)) % 5]; k.matte = true; k.add(TORSO, ['#b48a4e', '#d9d2c2', '#93344f', '#46698f', '#4d7359'][(i * 2 + (s > 0 ? 1 : 0)) % 5], s * .9, 1.45, z, 0, 0, 0, .9, .9, .65); k.add(BALL, sk, s * .9, 2.14, z + .01, 0, 0, 0, .095, .125, .11); k.add(BALL, '#15100e', s * .9, 2.19, z - .02, 0, 0, 0, .102, .105, .115); k.matte = false; } }
+    /* window posts and the steel bars across the windows */
+    for (const s of [1, -1]) { for (let i = 0; i < 9; i++) k.add(BOX, c, s * 1.21, 2.17, -4.5 + i * 1.12, 0, 0, 0, .09, .95, .11); for (const y of [1.9, 2.06]) k.add(BOX, chrome, s * 1.245, y, -.4, 0, 0, 0, .025, .03, 8.3); k.add(BOX, black, s * 1.245, 1.74, 0, 0, 0, 0, .04, .06, 9.1); k.add(BOX, black, s * 1.235, 2.63, 0, 0, 0, 0, .04, .07, 9.1); }
+    k.add(BOX, cream, 0, 1.36, 0, 0, 0, 0, 2.53, .3, 9.34); k.add(BOX, '#f4c21c', 0, 1.14, 0, 0, 0, 0, 2.54, .08, 9.36); k.add(BOX, '#3a3c40', 0, .68, 0, 0, 0, 0, 2.52, .3, 9.28);
+    for (const s of [1, -1]) for (let i = 0; i < 8; i++) k.add(BOX, '#8d9298', s * 1.268, .95, -4.1 + i * 1.17, 0, 0, 0, .006, .5, .012);
+    /* two open doors on the kerb side, with steps and a hand rail */
+    for (const z of [3.75, -3.55]) { k.add(BOX, '#0f1114', 1.255, 1.57, z, 0, 0, 0, .04, 2.0, .9); for (const q of [-.47, .47]) k.add(BOX, chrome, 1.29, 1.57, z + q, 0, 0, 0, .05, 2.02, .05); k.add(CYL, chrome, 1.31, 1.6, z, 0, 0, 0, .022, 1.6, .022); for (const y of [.6, .9]) k.add(BOX, '#8d9298', 1.2, y, z, 0, 0, 0, .22, .05, .86); }
+    /* front */
+    k.add(BOX, black, 0, 2.17, 4.67, -.04, 0, 0, 2.34, 1.05, .04); for (const s of [.57, -.57]) { k.add(BOX, g, s, 2.17, 4.695, -.04, 0, 0, 1.06, .94, .02); k.add(BOX, black, s * .9, 1.86, 4.72, -.04, 0, s * .9, .62, .02, .02); }
+    k.add(BOX, black, 0, 1.06, 4.76, 0, 0, 0, 1.2, .42, .04); for (let i = 0; i < 5; i++) k.add(BOX, chrome, 0, .9 + i * .08, 4.785, 0, 0, 0, 1.12, .02, .01);
+    for (const s of [.88, -.88]) { k.add(TUBE, chrome, s, 1.06, 4.77, 0, 0, 0, .15, .15, .2); k.add(BALL, '#fff6d0', s, 1.06, 4.76, 0, 0, 0, .13, .13, .06); k.add(BALL, '#e08a1e', s * 1.22, 1.06, 4.76, 0, 0, 0, .06, .08, .04); }
+    k.add(BOX, '#8d9298', 0, .6, 4.82, 0, 0, 0, 2.44, .2, .16); k.add(BOX, '#e9e8e2', 0, .62, 4.91, 0, 0, 0, .52, .14, .02);
+    for (const s of [1, -1]) { k.add(CYL, black, s * 1.36, 2.42, 4.78, 0, 0, s * -1.2, .02, .4, .02); k.add(BOX, black, s * 1.52, 2.22, 4.8, 0, 0, 0, .18, .42, .07); k.add(BOX, '#9cc4d4', s * 1.52, 2.22, 4.76, 0, 0, 0, .14, .36, .01); }
+    for (let i = 0; i < 9; i++) k.add(BALL, i % 2 ? '#ff9a1a' : '#ffe14a', -1 + i * .25, 1.66 - Math.sin(i / 8 * Math.PI) * .16, 4.79, 0, 0, 0, .05);
+    /* back */
+    k.add(BOX, black, 0, 2.17, -4.66, 0, 0, 0, 2.2, .86, .04); k.add(BOX, g, 0, 2.17, -4.685, 0, 0, 0, 2.06, .74, .02); for (const s of [1, -1]) { k.add(BOX, c, s * 1.16, 2.17, -4.62, 0, 0, 0, .14, .95, .1); k.add(BOX, '#c22016', s * 1.0, 1.05, -4.72, 0, 0, 0, .16, .34, .04); k.add(BOX, '#e08a1e', s * 1.0, .8, -4.72, 0, 0, 0, .16, .12, .04); }
+    for (const x of [.55, .85]) k.add(CYL, chrome, x, 2.2, -4.76, 0, 0, 0, .018, 2.0, .018); for (let i = 0; i < 6; i++) k.add(BOX, chrome, .7, 1.35 + i * .34, -4.76, 0, 0, 0, .3, .025, .025);
+    k.add(BOX, '#8d9298', 0, .6, -4.74, 0, 0, 0, 2.4, .18, .14); k.add(BOX, '#e9e8e2', -.3, .86, -4.72, 0, 0, 0, .5, .14, .02);
+    for (const z of [-2.9, 3]) for (const s of [1, -1]) k.add(CYL, '#121214', s * 1.24, .52, z, 0, 0, Math.PI / 2, .66, .06, .66);
+    wheels(k, .52, .32, [-2.9, 3], 1.16); k.shade(.9); return { k, L: 9.6, W: 2.5 };
   },
   auto(c = '#e3b110') {
     const k = new Kit();

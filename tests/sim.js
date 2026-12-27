@@ -14,7 +14,7 @@ const g = { console, Math, document: doc, performance, navigator: { hardwareConc
 file('lib/three.min.js'); run(`THREE.WebGLRenderer = function () { return { domElement: { clientWidth: 1280, clientHeight: 720, width: 1280, height: 720 }, shadowMap: {}, setPixelRatio() {}, getPixelRatio: () => 1, setSize() {}, getSize: v => v.set(1280, 720), render() {} }; };`);
 for (const f of ['data', 'surfaces', 'models', 'city', 'traffic', 'audio', 'voice', 'ui', 'party']) file('js/' + f + '.js');
 run(`var LOG = {}; UI.order = (o, i, go) => { LOG.go = go; }; UI.talk = f => { LOG.next = f; }; UI.delivered = (o, n, left, tip, money, go) => { LOG.done = { n, left, tip, money, go }; }; UI.out = (why, l, r) => { LOG.out = { why, r }; }; UI.ending = () => { LOG.ending = true; }; UI.screen = UI.start = UI.learn = UI.flash = UI.map = UI.bubble = UI.placeBubbles = UI.hud = () => {}; UI.askTime = () => {};`);
-file('js/game.js');
+file('js/game.js'); run('Game.shuffle = ' + (part === 'game')); // the whole game is played in a random order
 setTimeout(() => {
   run(fs.readFileSync(path.join(root, 'tests/bot.js'), 'utf8').replace("document.querySelector('#order .big').click()", 'LOG.go()'), 'bot.js');
   let bad = 0; const check = (ok, text) => { if (!ok) bad++; console.log((ok ? 'PASS  ' : 'FAIL  ') + text); };

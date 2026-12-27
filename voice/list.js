@@ -640,14 +640,6 @@ const VOICE_FILES = {
   "ai/uncle-jr13gu.mp3",
   2.93
  ],
- "conductor-s8pbxh": [
-  "ai/conductor-s8pbxh.mp3",
-  3.36
- ],
- "auto-4bfxvp": [
-  "ai/auto-4bfxvp.mp3",
-  1.66
- ],
  "dad-iksj34": [
   "ai/dad-iksj34.mp3",
   1.85
