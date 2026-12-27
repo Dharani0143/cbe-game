@@ -344,6 +344,23 @@ const City = (() => {
     }
   }
 
+  /* where the G.D. Naidu flyover begins: a tall green direction board, yellow guard rails, striped blocks and two stone pillars. Our own drawing */
+  function flyoverStart() {
+    const e = byId['U-F0'], up = byId['F0-F1'], yellow = '#eab21a', black = '#1b1b1d', steel = '#9a9fa5', stone = '#8f8a7c';
+    const put = (ed, s, k, f) => { const c = at(ed, s), x = c.x + c.dz * k, z = c.z - c.dx * k; f(x, c.y || 0, z, Math.atan2(c.dx, c.dz), mesher(x, z, 'kit'), c); };
+    for (const side of [1, -1]) {
+      for (let s = 3; s < e.len - 1; s += 1.5) put(e, s, side * (e.hw + .5), (x, y, z, r, K) => { if (clear(x, z) < .3) return; const i = Math.round(s / 1.5); K.add(BOX, i % 2 ? yellow : black, x, .3, z, 0, r, 0, .34, .34, 1.48); K.add(CYL, black, x, .8, z, 0, 0, 0, .045, .7, .045); for (const h of [.7, 1.02]) K.add(BOX, yellow, x, h, z, 0, r, 0, .09, .2, 1.5); });
+      for (let s = 1; s < up.len * .6; s += 1.6) { const a = at(up, s), b = at(up, s + 1.6); put(up, s + .8, side * (up.hw + .18), (x, y, z, r, K) => { const tilt = -Math.atan2((b.y || 0) - (a.y || 0), 1.6); K.add(BOX, Math.round(s / 1.6) % 2 ? yellow : black, x, y + 1.08, z, tilt, r, 0, .4, .18, 1.62); }); }
+      put(e, e.len - 1, side * (e.hw + 1.15), (x, y, z, r, K) => { K.add(BOX, stone, x, .45, z, 0, r, 0, 1.1, .9, 1.1); K.add(BOX, '#a39e8e', x, .98, z, 0, r, 0, 1.3, .16, 1.3); K.add(CYL, stone, x, 2.1, z, 0, 0, 0, .3, 2.1, .3); for (const [h, w] of [[1.2, .42], [2.95, .4], [3.2, .52]]) K.add(CYL, '#a39e8e', x, h, z, 0, 0, 0, w, .14, w); K.add(CYL, stone, x, 3.45, z, 0, 0, 0, .3, .36, .3); K.add(CONE, '#a39e8e', x, 3.92, z, 0, 0, 0, .34, .6, .34); });
+    }
+    const c = at(e, e.len * .72), r = Math.atan2(-c.dx, -c.dz), W = e.hw * 2 + 1.4, H = W * 200 / 1024, y = 5.4 + H / 2, K = mesher(c.x, c.z, 'kit');
+    for (const side of [1, -1]) { const x = c.x + c.dz * side * (e.hw + .8), z = c.z - c.dx * side * (e.hw + .8); for (const q of [-.3, .3]) K.add(CYL, steel, x + c.dx * q, (y + H / 2) / 2, z + c.dz * q, 0, 0, 0, .09, y + H / 2, .09); for (let h = .8; h < y; h += 1) K.add(BOX, steel, x, h, z, 0, r, 0, .06, .06, .62); }
+    const face = flat(1024, 200, g => { g.fillStyle = '#0d6b45'; g.fillRect(0, 0, 1024, 200); g.strokeStyle = '#eef5ef'; g.lineWidth = 5; g.strokeRect(8, 8, 1008, 184);
+      [['விமான நிலையம்', 'Airport', 'அவிநாசி', 'Avinashi'], ['ஈரோடு', 'Erode', 'சேலம்', 'Salem'], ['பெங்களூரு', 'Bengaluru', 'சென்னை', 'Chennai']].forEach((col, i) => { const x = 150 + i * 341; words(g, col[0], 30, '#ffffff', x, 42, 230); words(g, col[1], 24, '#ffffff', x, 72, 230); words(g, col[2], 30, '#ffffff', x, 126, 230); words(g, col[3], 24, '#ffffff', x, 158, 230); words(g, '↑', 74, '#ffffff', x + 145, 102, 60); if (i) { g.fillStyle = '#eef5ef'; g.fillRect(i * 341 - 8, 24, 4, 152); } }); });
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(W, H), face); plate.position.set(c.x - c.dx * .2, y, c.z - c.dz * .2); plate.rotation.y = r; group.add(plate);
+    K.add(BOX, steel, c.x, y, c.z, 0, r, 0, W + .1, H + .1, .14);
+  }
+
   /* ---------- buildings ---------- */
   const placed = [], lamps = [], poles = [], trees = [[], [], [], []], stalls = { flower: [], tea: [], fruit: [] }, parked = { taxi: [], scooter: [], auto: [], car: [], bus: [] }, folk = [];
   const reserved = [];
@@ -541,7 +558,8 @@ const City = (() => {
     /* road-name boards over the road */
     const gantry = (id, t, dir, en) => { const e = byId[id], c = at(e, e.len * t), r = Math.atan2(-c.dx * dir, -c.dz * dir), K = mesher(c.x, c.z, 'kit'), lx = c.dz * dir, lz = -c.dx * dir, w = e.hw + .9, o = e.hw * .5; for (const s of [1, -1]) K.add(CYL, '#8d9298', c.x + lx * w * s, 3.4, c.z + lz * w * s, 0, 0, 0, .16, 6.8, .16); K.add(BOX, '#8d9298', c.x, 6.7, c.z, 0, r, 0, w * 2, .22, .22); board(en, c.x + lx * o - c.dx * dir * .25, c.z + lz * o - c.dz * dir * .25, r, 5.6, 6.1); };
     gantry('G-CC1', .14, 1, 'CROSS CUT ROAD'); gantry('CC2-CC3', .86, -1, 'CROSS CUT ROAD'); gantry('H1-H2', .12, 1, '100 FEET ROAD'); gantry('H3-H4', .5, -1, '100 FEET ROAD'); gantry('G-N1', .16, 1, 'NANJAPPA ROAD'); gantry('N1-U', .5, -1, 'GANDHIPURAM'); gantry('N1-U', .62, 1, 'UPPILIPALAYAM');
-    gantry('G-B1', .16, 1, 'BHARATHIAR ROAD'); gantry('U-A1', .16, 1, 'AVINASHI ROAD'); gantry('U-R0', .4, 1, 'RACE COURSE'); gantry('AS-R3', .3, 1, 'RACE COURSE'); gantry('D1-CC2', .6, -1, 'RS PURAM'); gantry('M2-N1', .5, -1, 'RS PURAM'); gantry('D1-D2', .15, 1, 'DB ROAD'); gantry('U-F0', .8, 1, 'GD NAIDU FLYOVER'); gantry('F3-AS', .3, -1, 'GD NAIDU FLYOVER'); gantry('M3-U', .4, -1, 'RS PURAM');
+    gantry('G-B1', .16, 1, 'BHARATHIAR ROAD'); gantry('U-A1', .16, 1, 'AVINASHI ROAD'); gantry('U-R0', .4, 1, 'RACE COURSE'); gantry('AS-R3', .3, 1, 'RACE COURSE'); gantry('D1-CC2', .6, -1, 'RS PURAM'); gantry('M2-N1', .5, -1, 'RS PURAM'); gantry('D1-D2', .15, 1, 'DB ROAD'); gantry('F3-AS', .3, -1, 'GD NAIDU FLYOVER'); gantry('M3-U', .4, -1, 'RS PURAM');
+    flyoverStart();
     overhead([[-60, -420], [-24, -260], [-10, -150], [-2, -60], [34, -14], [110, -26], [200, -24], [310, 4], [520, 90]], 9.2, 4.6);
     overhead([[40, -430], [14, -250], [14, -110], [40, 10], [90, 90], [190, 150], [360, 170], [560, 200]], 15.5, 4.6);
   }
