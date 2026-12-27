@@ -252,8 +252,8 @@ function scooterBody(k, c) {
 }
 const VEH = {
   /* a low-floor city bus: purple roof and skirt, sky-blue waist, orange line, white sweep, dark glass. Our own drawing, no company name */
-  bus() {
-    const k = new Kit(), purple = '#8a63d2', blue = '#63cfe6', white = '#f4f3ee', orange = '#f59a1c', black = '#121317', glass = '#2f4656', silver = '#c9ccd2';
+  bus(paint) {
+    const k = new Kit(), purple = paint || '#8a63d2', blue = paint || '#63cfe6', white = '#f4f3ee', orange = '#f59a1c', black = '#121317', glass = '#2f4656', silver = '#c9ccd2';
     k.add(profile([[-4.75, .36], [-4.75, 1.02], [4.78, 1.02], [4.8, .36]], 2.5, .07), purple);
     k.add(profile([[-4.75, 1.02], [-4.75, 1.62], [4.78, 1.62], [4.8, 1.02]], 2.49, .04), blue);
     k.add(profile([[-4.72, 1.62], [-4.72, 2.8], [4.66, 2.8], [4.76, 1.62]], 2.42, .05), glass);

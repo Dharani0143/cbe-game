@@ -458,7 +458,7 @@ const City = (() => {
   }
   function buildBlocks() {
     const at3 = (id, t, side, off, r) => { const e = byId[id], c = at(e, e.len * t); reserved.push({ x: c.x + c.dz * side * (e.hw + off), z: c.z - c.dx * side * (e.hw + off), r }); };
-    at3('G-N1', .55, 1, 22, 20); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 260 * SCALE, z: 560 * SCALE, r: 60 }); cornerBlock();
+    at3('G-N1', .55, 1, 22, 27); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 260 * SCALE, z: 560 * SCALE, r: 60 }); cornerBlock();
     for (const e of edges) {
       if (e.style === 'fly') continue;
       for (const side of [1, -1]) {
@@ -508,12 +508,17 @@ const City = (() => {
     const m = k.mesh(MAT.skin); m.receiveShadow = true; group.add(m); const g = new THREE.CircleGeometry(11, 48); g.rotateX(-Math.PI / 2); g.translate(x, 0, z); addFlat(g, mats.sett, -12);
   }
   function landmarks() {
-    /* town bus stand */
-    { const p = place(['G', 'N1', .55, -1]), o = 20, x = p.x + p.lx * o, z = p.z + p.lz * o, K = mesher(x, z, 'kit'), r = p.face, q = (a, b) => [x + Math.cos(r) * a + Math.sin(r) * b, z - Math.sin(r) * a + Math.cos(r) * b];
-      const [cx, cz] = q(0, 2); K.add(BOX, '#b3121d', cx, 7.2, cz, 0, r, 0, 38, .5, 17); K.add(BOX, '#f4e6c4', cx, 6.8, cz, 0, r, 0, 37, .4, 16);
-      for (let a = -16; a <= 16; a += 8) for (const b of [-5, 9]) { const [px, pz] = q(a, b); K.add(CYL, '#f4e6c4', px, 3.5, pz, 0, 0, 0, .35, 7, .35); K.add(CYL, '#b3121d', px, .6, pz, 0, 0, 0, .4, 1.2, .4); }
-      const [bx, bz] = q(0, 10.6); board('GANDHIPURAM BUS STAND', bx, bz, r, 20, 9.6); for (const a of [-12, -4, 4, 12]) { const [px, pz] = q(a, 1); parked.bus.push({ x: px, z: pz, r }); }
-      for (let i = 0; i < 22; i++) { const [px, pz] = q(range(-17, 17), range(8, 11.5)); folk.push({ x: px, z: pz, r: rnd() * 6 }); } }
+    /* town bus stand: a white entrance arch with blue lettering, an open tarmac yard, parked buses, waiting people and a green stall. Our own drawing */
+    { const p = place(['G', 'N1', .55, -1]), o = 20, x = p.x + p.lx * o, z = p.z + p.lz * o, K = mesher(x, z, 'kit'), r = p.face, q = (a, b) => [x + Math.cos(r) * a + Math.sin(r) * b, z - Math.sin(r) * a + Math.cos(r) * b], white = '#ecebe4', blue = '#1d3f8f';
+      const g = new THREE.PlaneGeometry(40, 32); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40 / 9, uv.getY(i) * 32 / 9); g.rotateY(r); const [yx, yz] = q(0, -5.6); g.translate(yx, 0, yz); addFlat(g, mats.road, -16.5);
+      for (const a of [-4.6, 9]) { const [px, pz] = q(a, 7.6); K.add(BOX, white, px, 3.1, pz, 0, r, 0, .75, 6.2, .75); K.add(BOX, '#8f887b', px, .45, pz, 0, r, 0, .9, .9, .9); }
+      const [sx, sz] = q(0, 7.6); K.add(BOX, white, sx, 7, sz, 0, r, 0, 25, 1.7, .5); K.add(BOX, blue, sx, 7.92, sz, 0, r, 0, 25.3, .14, .62); K.add(BOX, blue, sx, 6.08, sz, 0, r, 0, 25.3, .14, .62);
+      const face = flat(2048, 140, c2 => { c2.fillStyle = '#ecebe4'; c2.fillRect(0, 0, 2048, 140); words(c2, 'காந்திபுரம்', 34, '#1d3f8f', 480, 30, 800); words(c2, 'நகர பேருந்து நிலையம்', 72, '#1d3f8f', 480, 94, 880); words(c2, 'GANDHIPURAM', 34, '#1d3f8f', 1568, 30, 800); words(c2, 'TOWN BUS STAND', 82, '#1d3f8f', 1568, 94, 880); c2.fillStyle = '#8a3b2a'; c2.fillRect(954, 0, 140, 140); c2.fillStyle = '#f0c64a'; c2.beginPath(); c2.arc(1024, 70, 46, 0, 7); c2.fill(); words(c2, 'கோவை', 26, '#5a2418', 1024, 72, 84); });
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(24.8, 1.7), face), [fx, fz] = q(0, 7.87); plate.position.set(fx, 7, fz); plate.rotation.y = r; group.add(plate);
+      [[-13, -3, null], [-8.5, -6, '#3fae3a'], [-1.5, -5, null], [3, -8, '#c3322b'], [7.5, -4, null], [13, -7, null]].forEach(([a, b, paint]) => { const [px, pz] = q(a, b); parked.bus.push({ x: px, z: pz, r: r + Math.PI, paint }); });
+      for (let i = 0; i < 34; i++) { const [px, pz] = q(range(-3, 17), range(1.5, 10)); folk.push({ x: px, z: pz, r: rnd() * 6 }); }
+      { const [gx, gz] = q(16.5, 3); K.add(BOX, '#3f8f6a', gx, 1.1, gz, 0, r, 0, 3.4, 2.2, 2.2); K.add(BOX, '#7fc9a4', gx, 2.55, gz, 0, r, 0, 4.2, .16, 3.2); const [bx, bz] = q(16.5, 4.12); K.add(BOX, '#20242a', bx, 1.35, bz, 0, r, 0, 2.6, 1, .06); }
+      for (const [a, b] of [[-17, -19], [-9, -20], [-1, -19], [7, -20], [15, -19], [20, -10], [-20, -8], [20, 2]]) { const [tx, tz] = q(a, b); trees[pickR([0, 1])].push({ x: tx, z: tz, r: rnd() * 6, s: range(1.3, 1.8) }); } }
     /* Anna Statue */
     { const n = nodes.AS, x = n.x + 13.5, z = n.z + 3, K = mesher(x, z, 'kit'), g = '#c89a3a', r = -Math.PI / 2; api.statue = { x, z };
       K.add(CYL, '#a8322a', x, .35, z, 0, 0, 0, 3.2, .7, 3.2); K.add(CYL, '#efe6d2', x, .9, z, 0, 0, 0, 2.5, .6, 2.5); K.add(BOX, '#efe6d2', x, 2.7, z, 0, 0, 0, 1.9, 3.2, 1.9); K.add(BOX, '#a8322a', x, 4.4, z, 0, 0, 0, 2.3, .3, 2.3);
@@ -588,8 +593,8 @@ const City = (() => {
     scatter(T(k => { shade(k, '#476b4b', '#cdb873'); k.add(BOX, '#7a5233', 0, .5, .2, .12, 0, 0, 2.2, .8, 1.1); for (let i = 0; i < 24; i++) k.add(BALL, ['#ff8f1f', '#d8332f', '#7fb63c', '#f4d03f'][Math.floor(i % 8 / 2)], -.95 + (i % 8) * .27, 1.02 + .04 * Math.floor(i / 8), .55 - Math.floor(i / 8) * .3, 0, 0, 0, .13); }), MAT.skin, stalls.fruit, true, false, 120);
     ['#3a6ea5', '#8f2a30', '#30343c', '#c9ccd2'].forEach((c, i) => { /* same scooter without a rider */
       scatter(T(k => { Kit.tiny = true; scooterBody(k, c); Kit.tiny = false; k.shade(.4); }), MAT.skin, parked.scooter.filter((_, j) => j % 4 === i), false, false, 90); });
-    scatter(VEH.auto().k.geo(), MAT.paint, parked.auto, true, false, 95); scatter(VEH.car('#c9d3da').k.geo(), MAT.paint, parked.car, true, false, 95); scatter(VEH.car('taxi').k.geo(), MAT.paint, parked.taxi, true, false, 95); scatter(T(k => { for (const s of [1, -1]) { k.add(BOX, '#a8232c', 0, .5, s * .17, s * -.3, 0, 0, .62, 1.02, .03); k.add(BOX, '#e9e5da', 0, .58, s * .165, s * -.3, 0, 0, .5, .6, .045); for (let i = 0; i < 4; i++) k.add(BOX, i ? '#3a3d44' : '#a8232c', 0, .78 - i * .13, s * (.128 + i * .04), s * -.3, 0, 0, i ? .36 - i * .05 : .42, i ? .035 : .07, .03); } }), MAT.skin, aframes, false, false, 70); parked.bus.forEach((b, i) => scatter(VEH.bus(['#c0202c', '#1e6bb0', '#2f8f4e', '#c0202c'][i % 4]).k.geo(), MAT.paint, [b], true, false, 180));
-    parked.bus.forEach((b, i) => { const s = routeBoard(i + 2); s.position.set(b.x, 0, b.z); s.rotation.y = b.r; group.add(s); });
+    scatter(VEH.auto().k.geo(), MAT.paint, parked.auto, true, false, 95); scatter(VEH.car('#c9d3da').k.geo(), MAT.paint, parked.car, true, false, 95); scatter(VEH.car('taxi').k.geo(), MAT.paint, parked.taxi, true, false, 95); scatter(T(k => { for (const s of [1, -1]) { k.add(BOX, '#a8232c', 0, .5, s * .17, s * -.3, 0, 0, .62, 1.02, .03); k.add(BOX, '#e9e5da', 0, .58, s * .165, s * -.3, 0, 0, .5, .6, .045); for (let i = 0; i < 4; i++) k.add(BOX, i ? '#3a3d44' : '#a8232c', 0, .78 - i * .13, s * (.128 + i * .04), s * -.3, 0, 0, i ? .36 - i * .05 : .42, i ? .035 : .07, .03); } }), MAT.skin, aframes, false, false, 70); parked.bus.forEach((b, i) => scatter(VEH.bus(b.paint).k.geo(), MAT.paint, [b], true, false, 180));
+    parked.bus.forEach((b, i) => { if (b.paint) return; const s = routeBoard(i + 2); s.position.set(b.x, 0, b.z); s.rotation.y = b.r; group.add(s); });
     /* standing people, cheap enough to draw by the hundred */
     const looks = [['#9c4a3c', '#2b3040'], ['#d9d2c2', '#e6e1d4', 1], ['#5d3a78', '#5d3a78', 2], ['#4d7359', '#3d4250'], ['#93344f', '#93344f', 2], ['#b08d3c', '#20242e'], ['#46698f', '#e6e1d4', 1], ['#2f6a6c', '#2f6a6c', 2]];
     looks.forEach(([a, b, t], i) => scatter(T(k => { const s = SKIN[i % 5], step = i % 3 ? .02 : .2; Kit.lite = false; k.add(TORSO, a, 0, .87, 0, 0, 0, 0, .98, 1, .68); k.add(BALL, s, 0, 1.6, .005, 0, 0, 0, .092, .128, .112); k.add(CYL, s, 0, 1.46, 0, 0, 0, 0, .05, .1, .05); k.add(BALL, '#15100e', 0, 1.645, -.022, 0, 0, 0, .1, .105, .112); Kit.lite = Kit.tiny = true; if (t) k.add(new THREE.CylinderGeometry(.16, .22, .84, 12), b, 0, .46, 0); else for (const x of [1, -1]) k.add(LIMB, b, x * .085, .92, 0, x * step, 0, 0, .15, .88, .16); for (const x of [1, -1]) { k.add(LIMB, a, x * .215, 1.37, 0, x * step * 1.4, 0, x * .06, .11, .3, .11); k.add(LIMB, s, x * .232, 1.1, x * -step * .3, x * step * 1.4 - .15, 0, x * .02, .075, .34, .075); k.add(BALL, '#2b211b', x * .085, .035, .04 - x * step * .8, 0, 0, 0, .045, .035, .12); } if (t === 2) { k.add(LIMB, '#15100e', 0, 1.6, -.09, .05, 0, 0, .06, .42, .05); k.add(BOX, '#b8923a', .03, 1.2, .13, 0, 0, .62, .05, .5, .02); k.add(BOX, a, .13, 1.02, -.13, 0, 0, .08, .16, .7, .02); }  Kit.tiny = false; }), MAT.skin, folk.filter((_, j) => j % 8 === i), false, false, 80));

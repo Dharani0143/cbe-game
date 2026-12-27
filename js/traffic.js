@@ -2,7 +2,7 @@
    p = metres travelled along a road, lat = metres to the left of the middle line as the driver sees it. */
 
 const Traffic = (() => {
-  const PAINT = { car: ['#e9eaec', '#b3222e', '#27507d', '#8f979e', '#ece9e0', '#22252b', 'taxi', 'taxi'], auto: ['#e3b110', '#d9801f'], scooter: ['#3a6ea5', '#8f2a30', '#30343c', '#c9ccd2'], bus: ['#a3252c', '#2b5f8f', '#3f7a50'], truck: ['#b8662a', '#3f7a50'], uncle: [undefined], racer: [undefined] };
+  const PAINT = { car: ['#e9eaec', '#b3222e', '#27507d', '#8f979e', '#ece9e0', '#22252b', 'taxi', 'taxi'], auto: ['#e3b110', '#d9801f'], scooter: ['#3a6ea5', '#8f2a30', '#30343c', '#c9ccd2'], bus: [undefined], truck: ['#b8662a', '#3f7a50'], uncle: [undefined], racer: [undefined] };
   const PACE = { car: 9, auto: 7.5, scooter: 8.5, bus: 7.5, truck: 6.5 };
   let busNo = 0; const list = [], tmp = {}, R = Math.random, pick = a => a[Math.floor(R() * a.length)];
   let scene, player, order = null, blob, headMat, tailMat, headGeo, blinkMat, blinkGeo, isNight = false, ev = null, evWait = 9, evQueue = [], cow, cowAt = null, crossers = [], police = [], hooks = {}, quiet = false;
