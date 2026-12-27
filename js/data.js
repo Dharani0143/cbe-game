@@ -9,7 +9,7 @@ const ORDER_TIME = 120;       // seconds for one order
 /* place = [road start, road end, how far along 0-1, side: -1 left / 1 right] */
 const ORDERS = [
   { name: 'Tea and bajji', who: 'Shop owner', pay: 200, sky: 'morning', traffic: 14, bad: ['uncle'],
-    pick: ['H3', 'H4', .2, -1], drop: ['G', 'N1', .55, -1], from: '100 Feet Road tea stall', to: 'Gandhipuram bus stand',
+    pick: ['H3', 'H4', .2, -1], drop: ['G', 'N1', .24, -1], from: '100 Feet Road tea stall', to: 'Gandhipuram bus stand',
     note: 'Tea getting cold. Go!',
     ride: [L('மச்சா, ஒரு பஜ்ஜி மட்டும் டேஸ்ட் பாக்கறேன்!', 'Machaa, oru bajji mattum taste paakkaren!', 'Just tasting one bajji, bro!')],
     end: [['cust', L('ஏனுங் தம்பி, ஆறு பஜ்ஜி சொன்னேன். அஞ்சு தான் இருக்கு!', 'Yenung thambi, aaru bajji sonnen. Anju thaan irukku!', 'I ordered six bajjis. There are only five!')],

@@ -62,6 +62,8 @@ const City = (() => {
   }
   /* the round stone-paved square of RS Puram, with the post clock in its middle */
   const plaza = { x: nodes.D2.x, z: nodes.D2.z, r: 12.4, post: 1.5, id: 'D2' }; nodes.D2.hw = plaza.r / 1.12;
+  /* the Gandhipuram roundana, crossed just before the town bus stand */
+  const gandhi = { x: nodes.G.x, z: nodes.G.z, r: 13.5, post: 3.4, id: 'G' }, rounds = [plaza, gandhi]; nodes.G.hw = gandhi.r / 1.12;
   /* closest road to a point. d = metres to the left of the road's own direction */
   const GRID = 40, cells = new Map();
   for (const g of segs) { const r = g.hw + 30, x0 = Math.min(g.x, g.x + g.dx * g.l) - r, x1 = Math.max(g.x, g.x + g.dx * g.l) + r, z0 = Math.min(g.z, g.z + g.dz * g.l) - r, z1 = Math.max(g.z, g.z + g.dz * g.l) + r; for (let i = Math.floor(x0 / GRID); i <= Math.floor(x1 / GRID); i++) for (let j = Math.floor(z0 / GRID); j <= Math.floor(z1 / GRID); j++) { const k = i * 1000 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(g); } }
@@ -73,10 +75,10 @@ const City = (() => {
       const t = Math.max(0, Math.min(g.l, px * g.dx + pz * g.dz)), qx = px - g.dx * t, qz = pz - g.dz * t, m = Math.hypot(qx, qz) - g.hw;
       if (m < best) { best = m; o.e = g.e; o.s = g.s + t; o.d = qx * g.dz - qz * g.dx; o.over = m; o.dx = g.dx; o.dz = g.dz; o.y = g.y0 + (g.y1 - g.y0) * t / g.l; o.slope = (g.y1 - g.y0) / g.l; o.cx = g.x + g.dx * t; o.cz = g.z + g.dz * t; }
     }
-    const pm = Math.hypot(x - plaza.x, z - plaza.z) - plaza.r; if (pm < 0 && pm < best) { o.over = pm; o.cx = plaza.x; o.cz = plaza.z; } else if (pm < best) { o.over = pm; o.cx = plaza.x; o.cz = plaza.z; }
+    for (const P of rounds) { const pm = Math.hypot(x - P.x, z - P.z) - P.r; if (pm < (o.over === undefined ? best : Math.min(best, o.over))) { o.over = pm; o.cx = P.x; o.cz = P.z; } }
     return some && best > 25 ? near(x, z, o, true) : o; // far from every road in this square: look everywhere
   }
-  const clear = (x, z, far) => Math.min(roadGap(x, z, far), Math.hypot(x - plaza.x, z - plaza.z) - plaza.r), roadGap = (x, z, far) => { let m = 1e9; for (const g of far ? segs : cells.get(Math.floor(x / GRID) * 1000 + Math.floor(z / GRID)) || []) { const px = x - g.x, pz = z - g.z; if (px > 90 || px < -90 || pz > 90 || pz < -90) continue; const t = Math.max(0, Math.min(g.l, px * g.dx + pz * g.dz)); m = Math.min(m, Math.hypot(px - g.dx * t, pz - g.dz * t) - g.hw); } return m; };
+  const clear = (x, z, far) => Math.min(roadGap(x, z, far), ...rounds.map(P => Math.hypot(x - P.x, z - P.z) - P.r)), roadGap = (x, z, far) => { let m = 1e9; for (const g of far ? segs : cells.get(Math.floor(x / GRID) * 1000 + Math.floor(z / GRID)) || []) { const px = x - g.x, pz = z - g.z; if (px > 90 || px < -90 || pz > 90 || pz < -90) continue; const t = Math.max(0, Math.min(g.l, px * g.dx + pz * g.dz)); m = Math.min(m, Math.hypot(px - g.dx * t, pz - g.dz * t) - g.hw); } return m; };
 
   /* place = [start, end, how far 0-1, side: -1 left / 1 right] */
   function place(p) {
@@ -137,7 +139,7 @@ const City = (() => {
   const BOARD = [['#8e1a1f', '#f3d98a', '#eee5d2'], ['#173f66', '#f2efe6', '#e4c25a'], ['#e3b93a', '#7d1518', '#222'], ['#17523a', '#efeade', '#e4c25a'], ['#efeade', '#8e1a1f', '#2b2b2e'], ['#43204f', '#e6c36a', '#eee'], ['#1b1c20', '#e2a34a', '#ddd'], ['#efeade', '#173f66', '#8e1a1f'], ['#b5521e', '#f6f0e2', '#f3dfa8'], ['#1d6166', '#f2efe6', '#e4c25a']];
 
   /* ---------- everything on screen ---------- */
-  const api = { plaza, SCALE, WALK, nodes, edges, byId, at, near, place, route, signals: [], teaStalls: [], crowd: [], sky: null };
+  const api = { plaza, rounds, SCALE, WALK, nodes, edges, byId, at, near, place, route, signals: [], teaStalls: [], crowd: [], sky: null };
   let scene, chunks = {}, things = [], mats = {}, group, night = [], pools, sun, hemi, dome, hills, rain, fountain, low = false, viewFar = 340, barriers;
   const CH = 170, chunk = (x, z) => { const k = Math.floor(x / CH) + ',' + Math.floor(z / CH); return chunks[k] || (chunks[k] = {}); };
   const mesher = (x, z, m) => { const c = chunk(x, z); return c[m] || (c[m] = m === 'kit' ? new Kit() : new Mesher()); };
@@ -361,6 +363,16 @@ const City = (() => {
     K.add(BOX, steel, c.x, y, c.z, 0, r, 0, W + .1, H + .1, .14);
   }
 
+  /* a planted island with a striped kerb and a tall lamp mast; traffic goes round it */
+  function roundana() {
+    const { x, z, post } = gandhi, k = new Kit(), R = post + .15;
+    for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; k.add(BOX, i % 2 ? '#f2b91c' : '#1b1b1d', x + Math.cos(a) * R, .22, z + Math.sin(a) * R, 0, -a + Math.PI / 2, 0, R * .2, .44, .34); }
+    k.add(CYL, '#4d7a3a', x, .24, z, 0, 0, 0, R - .12, .36, R - .12); k.add(CYL, '#d9d4c7', x, .55, z, 0, 0, 0, 1.25, .5, 1.25);
+    for (let i = 0; i < 70; i++) { const a = i * 2.4, q = 1.6 + (i % 7) * .24; k.add(BALL, ['#e8423a', '#ffd23c', '#4f9a3c', '#3f7f34', '#ff7ab0'][i % 5], x + Math.cos(a) * q, .5, z + Math.sin(a) * q, 0, 0, 0, .17, .15, .17); }
+    k.add(CYL, '#8d9298', x, 5.5, z, 0, 0, 0, .2, 10, .2); k.add(CYL, '#8d9298', x, 10.6, z, 0, 0, 0, .9, .16, .9); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; k.add(BOX, '#fff6d0', x + Math.cos(a) * .85, 10.45, z + Math.sin(a) * .85, 0, -a, 0, .3, .16, .24); }
+    const o = k.mesh(MAT.paint); o.castShadow = o.receiveShadow = true; group.add(o);
+  }
+
   /* ---------- buildings ---------- */
   const placed = [], lamps = [], poles = [], trees = [[], [], [], []], stalls = { flower: [], tea: [], fruit: [] }, parked = { taxi: [], scooter: [], auto: [], car: [], bus: [] }, folk = [];
   const reserved = [];
@@ -458,7 +470,7 @@ const City = (() => {
   }
   function buildBlocks() {
     const at3 = (id, t, side, off, r) => { const e = byId[id], c = at(e, e.len * t); reserved.push({ x: c.x + c.dz * side * (e.hw + off), z: c.z - c.dx * side * (e.hw + off), r }); };
-    at3('G-N1', .55, 1, 22, 27); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 260 * SCALE, z: 560 * SCALE, r: 60 }); cornerBlock();
+    at3('G-N1', .24, 1, 22, 27); at3('G-N1', .06, 1, 16, 17); at3('G-N1', .12, 1, 16, 17); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 260 * SCALE, z: 560 * SCALE, r: 60 }); cornerBlock();
     for (const e of edges) {
       if (e.style === 'fly') continue;
       for (const side of [1, -1]) {
@@ -509,7 +521,7 @@ const City = (() => {
   }
   function landmarks() {
     /* town bus stand: a white entrance arch with blue lettering, an open tarmac yard, parked buses, waiting people and a green stall. Our own drawing */
-    { const p = place(['G', 'N1', .55, -1]), o = 20, x = p.x + p.lx * o, z = p.z + p.lz * o, K = mesher(x, z, 'kit'), r = p.face, q = (a, b) => [x + Math.cos(r) * a + Math.sin(r) * b, z - Math.sin(r) * a + Math.cos(r) * b], white = '#ecebe4', blue = '#1d3f8f';
+    { const p = place(['G', 'N1', .24, -1]), o = 20, x = p.x + p.lx * o, z = p.z + p.lz * o, K = mesher(x, z, 'kit'), r = p.face, q = (a, b) => [x + Math.cos(r) * a + Math.sin(r) * b, z - Math.sin(r) * a + Math.cos(r) * b], white = '#ecebe4', blue = '#1d3f8f';
       const g = new THREE.PlaneGeometry(40, 34); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40 / 9, uv.getY(i) * 34 / 9); g.rotateY(r); const [yx, yz] = q(0, -4.4); g.translate(yx, 0, yz); addFlat(g, mats.road, -16.5);
       for (const a of [-4.6, 9]) { const [px, pz] = q(a, 7.6); K.add(BOX, white, px, 3.1, pz, 0, r, 0, .75, 6.2, .75); K.add(BOX, '#8f887b', px, .45, pz, 0, r, 0, .9, .9, .9); }
       const [sx, sz] = q(0, 7.6); K.add(BOX, white, sx, 7, sz, 0, r, 0, 25, 1.7, .5); K.add(BOX, blue, sx, 7.92, sz, 0, r, 0, 25.3, .14, .62); K.add(BOX, blue, sx, 6.08, sz, 0, r, 0, 25.3, .14, .62);
@@ -562,9 +574,9 @@ const City = (() => {
       for (let i = 0; i < 14; i++) K.add(CYL, '#d4a53a', x + nx * (D / 2 + 1 + (i % 7) * .9) + nz * (i < 7 ? 2 : -2), .5, z + nz * (D / 2 + 1 + (i % 7) * .9) - nx * (i < 7 ? 2 : -2), 0, 0, 0, .06, 1, .06); }
     /* road-name boards over the road */
     const gantry = (id, t, dir, en) => { const e = byId[id], c = at(e, e.len * t), r = Math.atan2(-c.dx * dir, -c.dz * dir), K = mesher(c.x, c.z, 'kit'), lx = c.dz * dir, lz = -c.dx * dir, w = e.hw + .9, o = e.hw * .5; for (const s of [1, -1]) K.add(CYL, '#8d9298', c.x + lx * w * s, 3.4, c.z + lz * w * s, 0, 0, 0, .16, 6.8, .16); K.add(BOX, '#8d9298', c.x, 6.7, c.z, 0, r, 0, w * 2, .22, .22); board(en, c.x + lx * o - c.dx * dir * .25, c.z + lz * o - c.dz * dir * .25, r, 5.6, 6.1); };
-    gantry('G-CC1', .14, 1, 'CROSS CUT ROAD'); gantry('CC2-CC3', .86, -1, 'CROSS CUT ROAD'); gantry('H1-H2', .12, 1, '100 FEET ROAD'); gantry('H3-H4', .5, -1, '100 FEET ROAD'); gantry('G-N1', .16, 1, 'NANJAPPA ROAD'); gantry('N1-U', .5, -1, 'GANDHIPURAM'); gantry('N1-U', .62, 1, 'UPPILIPALAYAM');
+    gantry('G-CC1', .14, 1, 'CROSS CUT ROAD'); gantry('CC2-CC3', .86, -1, 'CROSS CUT ROAD'); gantry('H1-H2', .12, 1, '100 FEET ROAD'); gantry('H3-H4', .5, -1, '100 FEET ROAD'); gantry('G-N1', .62, 1, 'NANJAPPA ROAD'); gantry('N1-U', .5, -1, 'GANDHIPURAM'); gantry('N1-U', .62, 1, 'UPPILIPALAYAM');
     gantry('G-B1', .16, 1, 'BHARATHIAR ROAD'); gantry('U-A1', .16, 1, 'AVINASHI ROAD'); gantry('U-R0', .4, 1, 'RACE COURSE'); gantry('AS-R3', .3, 1, 'RACE COURSE'); gantry('D1-CC2', .6, -1, 'RS PURAM'); gantry('M2-N1', .5, -1, 'RS PURAM'); gantry('D1-D2', .15, 1, 'DB ROAD'); gantry('F3-AS', .3, -1, 'GD NAIDU FLYOVER'); gantry('M3-U', .4, -1, 'RS PURAM');
-    flyoverStart();
+    flyoverStart(); roundana();
     overhead([[-60, -420], [-24, -260], [-10, -150], [-2, -60], [34, -14], [110, -26], [200, -24], [310, 4], [520, 90]], 9.2, 4.6);
     overhead([[40, -430], [14, -250], [14, -110], [40, 10], [90, 90], [190, 150], [360, 170], [560, 200]], 15.5, 4.6);
   }
@@ -603,7 +615,7 @@ const City = (() => {
 
   /* ---------- signals ---------- */
   function buildSignals() {
-    for (const id of ['G', 'U', 'AS', 'CC2', 'D2', 'N1']) {
+    for (const id of ['U', 'AS', 'CC2', 'D2', 'N1']) {
       const n = nodes[id], arms = n.out.map(e => { const fwd = e.b === id, c = at(e, fwd ? e.len : 0), dx = fwd ? c.dx : -c.dx, dz = fwd ? c.dz : -c.dz; return { e, fwd, dx, dz, group: Math.abs(dx) > Math.abs(dz) ? 0 : 1 }; });
       const sig = { id, x: n.x, z: n.z, t: rnd() * 18, green: 0, arms, stop: n.hw + 5 };
       for (const a of arms) { const q = at(a.e, a.fwd ? a.e.len - sig.stop : sig.stop), lx = a.dz, lz = -a.dx, X = q.x + lx * (a.e.hw + .7), Z = q.z + lz * (a.e.hw + .7), K = mesher(X, Z, 'kit'), r = Math.atan2(-a.dx, -a.dz); if (a.e.style === 'fly') continue;
