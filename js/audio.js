@@ -72,34 +72,12 @@ const Sound = (() => {
   const HORNS = { classic: () => chord([415, 523], .28, .5, 'square'), peacock: () => { tone(620, 1150, .16, .3, 'sawtooth'); tone(1150, 700, .32, .3, 'sawtooth', ac.currentTime + .17); }, bus: () => ['0', '4', '7', '4', '0'].forEach((n, i) => tone(N(+n), N(+n), .13, .3, 'sawtooth', ac.currentTime + i * .13)), melody: () => [0, 4, 7, 12, 9, 12].forEach((n, i) => tone(N(n), N(n), .1, .28, 'square', ac.currentTime + i * .1)) };
   /* voices: music and engine drop while somebody talks */
   function duck(d) { if (!ac) return; const t = ac.currentTime; music.gain.setTargetAtTime(d ? .09 : .3, t, d ? .05 : .25); fx.gain.setTargetAtTime(d ? .42 : .8, t, d ? .05 : .25); }
-  function speak(buf, phone, done, rate = 1) {
-    const s = ac.createBufferSource(), g = gain(1, talk); s.buffer = buf; if (rate !== 1) s.playbackRate.value = rate; if (phone) { const h = ac.createBiquadFilter(), l = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 420; l.type = 'lowpass'; l.frequency.value = 2900; s.connect(h); h.connect(l); l.connect(g); } else s.connect(g);
+  function speak(buf, phone, done) {
+    const s = ac.createBufferSource(), g = gain(1, talk); s.buffer = buf; if (phone) { const h = ac.createBiquadFilter(), l = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 420; l.type = 'lowpass'; l.frequency.value = 2900; s.connect(h); h.connect(l); l.connect(g); } else s.connect(g);
     s.onended = done; s.start(); return { stop() { s.onended = null; const t = ac.currentTime; g.gain.setTargetAtTime(0, t, .015); try { s.stop(t + .08); } catch (e) { /* already over */ } } };
   }
-  /* funny cartoon babble, made here: one beep-voice per syllable of the line, shaped like its vowels. [pitch in Hz, talking speed, waveform] */
-  const TOON = { hero: [330, 1.2, 'sawtooth'], anna: [105, .9, 'sawtooth'], anna2: [160, 1.3, 'square'], student: [430, 1.35, 'square'], akka: [390, 1.25, 'sawtooth'], paati: [290, .85, 'triangle'], talker: [235, 1.4, 'square'], maama: [130, .8, 'square'], machi: [205, 1.05, 'sawtooth'],
-    conductor: [190, 1.35, 'square'], auto: [120, 1, 'sawtooth'], uncle: [140, .8, 'triangle'], phone: [225, 1.25, 'square'], boys: [285, 1.35, 'sawtooth'], police: [95, .9, 'square'] };
-  const MOUTH = { a: [850, 1250], e: [520, 1900], i: [320, 2350], o: [520, 920], u: [360, 800] };
-  function babble(who, text, done) {
-    const [base, speed, wave] = TOON[who] || TOON.hero, out = gain(2.4, talk), list = String(text).toLowerCase().match(/[^aeiou]*[aeiou]+|[.!?,…]+/g) || ['ha'], ask = /\?/.test(text), shout = /!/.test(text);
-    let t = ac.currentTime + .03, last = null;
-    list.slice(0, 34).forEach((s, i) => {
-      if (/^[.!?,…]/.test(s)) { t += .18 / speed; return; } if (/\s/.test(s)) t += .05 / speed;
-      const v = MOUTH[s.slice(-1)] || MOUTH.a, long = /([aeiou])\1/.test(s), d = (long ? .22 : .13) / speed, k0 = s.trim()[0] || 'a', c = s.charCodeAt(s.length - 1) + i * 7, end = i >= list.length - 3;
-      const f = base * (1 + (c % 9 - 4) * .075) * (shout && i < 4 ? 1.25 : 1), o = ac.createOscillator(), g = gain(0, out); o.type = wave;
-      o.frequency.setValueAtTime(f * (c % 2 ? .72 : 1.35), t); o.frequency.exponentialRampToValueAtTime(f * 1.08, t + d * .4); o.frequency.exponentialRampToValueAtTime(end && ask ? f * 1.9 : end ? f * .62 : f * .94, t + d);
-      for (const [hz, q, amp] of [[v[0], 4, 1.3], [v[1], 6, 1]]) { const b = ac.createBiquadFilter(), a = gain(amp, g); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(/[mnbpvw]/.test(k0) ? 260 : hz * .65, t); b.frequency.linearRampToValueAtTime(hz, t + d * .35); b.frequency.linearRampToValueAtTime(hz * .8, t + d); o.connect(b); b.connect(a); }
-      const low = ac.createBiquadFilter(), body = gain(.22, g); low.type = 'lowpass'; low.frequency.value = f * 3; o.connect(low); low.connect(body);
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1, t + .018); g.gain.linearRampToValueAtTime(.7, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d);
-      o.start(t); o.stop(t + d + .02); last = o;
-      if (/[sczj]/.test(k0)) burst(5600, 1.5, .05, .22, 'bandpass', t, out); else if (/[ktpdg]/.test(k0)) burst(2400, 2, .022, .3, 'bandpass', t, out);
-      t += d + .018;
-    });
-    if (last) last.onended = done;
-    return { sec: t - ac.currentTime, stop() { if (last) last.onended = null; out.gain.setTargetAtTime(0, ac.currentTime, .012); setTimeout(() => out.disconnect && out.disconnect(), 120); } };
-  }
   return {
-    duck, speak, babble, decode: b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }), get live() { return !!ac && ac.state === 'running'; }, get time() { return ac ? ac.currentTime : 0; },
+    duck, speak, decode: b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }), get live() { return !!ac && ac.state === 'running'; }, get time() { return ac ? ac.currentTime : 0; },
     start, get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('mve-sound', on ? '1' : '0'); } catch (e) { /* ignore */ } if (master) master.gain.value = on ? .8 : 0; return on; },
     music(m) { if (m !== mode) { if (mode === 'off' || m === 'party') step = 0; mode = m; } }, get playing() { return mode; },
     engine(v, max, gas, live) { if (!engine) return; const t = ac.currentTime, r = v / max, gear = Math.min(3, Math.floor(r * 4)), k = r * 4 - gear, f = 38 + gear * 7 + k * 26 + r * 14; engine.o1.frequency.setTargetAtTime(f, t, .06); engine.o2.frequency.setTargetAtTime(f * .5, t, .06); engine.th.frequency.setTargetAtTime(f * .5, t, .06); engine.f.frequency.setTargetAtTime(260 + r * 750 + (gas ? 160 : 0), t, .1); engine.g.gain.setTargetAtTime(live ? .1 + r * .07 : 0, t, .08); engine.tg.gain.setTargetAtTime(live ? .05 : 0, t, .08); },

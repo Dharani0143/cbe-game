@@ -1,5 +1,5 @@
-/* Spoken lines. Every line in data.js has one speaker. Each speaker talks in funny cartoon babble made by audio.js,
-   with the slang shown in the bubble. A recording of your own (voice/own/, listed in voice/list.js) replaces the babble. */
+/* Spoken lines. Every line in data.js has one speaker, and a file made for it by tools/voices.js (voice/ai).
+   A recording of your own (voice/own) replaces the computer voice. voice/list.js lists what exists. */
 
 const Voice = (() => {
   const book = [], byText = new Map();   // book = every spoken line: { id, who, line }
@@ -23,16 +23,13 @@ const Voice = (() => {
   /* after the first tap: fetch every voice quietly, three at a time */
   let started = false; function load() { if (started || !on) return; started = true; const q = book.map(e => e.id).filter(id => files[id]), next = () => { const id = q.shift(); if (id) fetchOne(id).then(next); }; for (let i = 0; i < 3; i++) next(); }
   function stop() { if (!now) return; const n = now; now = null; if (n.src) n.src.stop(); Sound.duck(false); }
-  /* speaks the line and returns how many seconds it lasts: your own recording made cartoon-like, else cartoon babble */
-  const RATE = { hero: 1.24, anna: .82, anna2: 1.12, student: 1.34, akka: 1.2, paati: .9, talker: 1.14, maama: .86, machi: 1.08, police: .84, auto: .88, uncle: .9 };
+  /* speaks the line and returns how many seconds it lasts, or 0 when there is no voice for it */
   function say(l, phone) {
-    if (!l || !on || !Sound.on || !Sound.live) { if (l) stop(); return 0; } stop(); const e = byText.get(l.ta), who = l.who || (e ? e.who : 'hero'), id = find(l), me = now = { src: null, end: Sound.time };
-    const over = () => { if (now === me) stop(); };
-    if (!id) { Sound.duck(true); me.src = Sound.babble(who, l.tl, over); me.end = Sound.time + me.src.sec; return me.src.sec; }
-    const rate = RATE[who] || 1.1, sec = files[id][1] / rate; me.end += sec;
-    const play = buf => { if (now !== me) return; if (!buf) { stop(); return; } me.end = Sound.time + buf.duration / rate; Sound.duck(true); me.src = Sound.speak(buf, phone, over, rate); };
+    if (!l || !on || !Sound.on || !Sound.live) { if (l) stop(); return 0; } const id = find(l); stop(); if (!id) return 0;
+    const sec = files[id][1], me = now = { src: null, end: Sound.time + sec };
+    const over = () => { if (now === me) stop(); }, play = buf => { if (now !== me) return; if (!buf) { stop(); return; } me.end = Sound.time + buf.duration; Sound.duck(true); me.src = Sound.speak(buf, phone, over); };
     if (ready[id]) play(ready[id]); else { const t = Sound.time; fetchOne(id).then(x => Sound.time - t < .8 ? play(x) : over()); } return sec;
   }
-  return { book, files, say, stop, load, has: l => !!(l && on && Sound.on && Sound.live), get left() { return now ? Math.max(0, now.end - Sound.time) : 0; }, get any() { return true; }, get on() { return on; },
+  return { book, files, say, stop, load, has: l => !!(on && Sound.on && Sound.live && find(l)), get left() { return now ? Math.max(0, now.end - Sound.time) : 0; }, get any() { return Object.keys(files).length > 0; }, get on() { return on; },
     toggle() { on = !on; try { localStorage.setItem('mve-voice', on ? '1' : '0'); } catch (e) { /* ignore */ } if (on) load(); else stop(); return on; } };
 })();
