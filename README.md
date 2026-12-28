@@ -1,6 +1,6 @@
-# Machan, Vandi Edu!
+# TRAPIDO
 
-A Coimbatore bike comedy that runs in a web browser. No install, no login, no build step.
+A Coimbatore bike taxi comedy that runs in a web browser. No install, no login, no build step.
 
 ## Run it
 
@@ -12,32 +12,27 @@ node E:\projects\game_develop\tools\serve.js
 
 It opens the game in your browser. Press Ctrl+C to stop it.
 
+## The game
+
+A loading road, then a one minute story (Skip any time), then Start. Six rides. Pick the customer up beside an auto stand without being noticed, outrun the autos for about 15 seconds, and drop. On the sixth ride they catch you, and it ends over tea.
+
 ## Voices
 
-Every bubble is spoken. Two kinds of voice, both free:
-
-- **Computer voices** are in `voice/ai`. After changing a line in `js/data.js`, make its new voice with `node tools/voices.js`. The voice maker works offline and lives outside the game, in `.cbe-game-voice` in your user folder. The game does not need it to run.
-- **Your own voices** always win. Open the recording page, press Record and say the line:
+Cartoon sounds made in code, a different one per character, with the line shown in the bubble. No AI voice. To give a character a real voice, record it. The game makes it cartoon-like (pitch and speed) by itself:
 
 ```powershell
 node E:\projects\game_develop\tools\serve.js --record
 ```
 
-Recordings are saved in `voice/own`. Remove one on the same page and the computer voice comes back. Changing the Tamil text of a line gives it a new file name, so record or make it again.
+Recordings are saved in `voice/own`.
 
 ## Put it online (Vercel)
-
-1. Make a fresh `publish` folder. It holds only what players need:
 
 ```powershell
 node E:\projects\game_develop\tools\pack.js
 ```
 
-2. Sign in to Vercel, open https://vercel.com/drop and drag the `publish` folder onto the page. Choose a project name and press Deploy.
-
-To update the game later, run the command again and drop the new `publish` folder onto the same project in the Vercel dashboard. Anything in `voice/own` goes online too. `vercel.json` does the same packing if you connect a Git repository instead.
-
-Vercel's free plan is for personal, non-commercial use.
+Then drag the `publish` folder onto https://vercel.com/drop. Vercel's free plan is for personal, non-commercial use.
 
 ## Controls
 
@@ -46,25 +41,19 @@ Vercel's free plan is for personal, non-commercial use.
 | Steer | A / D or left / right arrows | Slide left thumb |
 | Brake | S or down arrow | Hold the red button |
 | Horn | H | Tap HORN |
-| Shout | 1 Polite, 2 Hot, 3 Full fire | Tap a button |
+| Act (at the auto stand) | E or click | Tap the button |
 | Pause | Esc or P | Top corner button |
-
-Shout while the white line is in the green part of the bar.
 
 ## Where things are
 
 | File | What it holds |
 | --- | --- |
-| `js/data.js` | Orders, pay, drivers and every Tamil line. Change slang here |
-| `js/models.js` | Bike, people, vehicles, animals, parcels |
-| `js/city.js` | Roads, buildings, signs, landmarks, sky, rain |
-| `js/traffic.js` | Traffic, the five bad drivers, walkers, cow, police |
-| `js/audio.js` | Engine, horns, music (all made in code) |
-| `js/voice.js`, `voice/` | Who says what, and the sound files |
-| `tools/record.html`, `tools/voices.js` | Record your own voices, make computer voices |
-| `js/ui.js`, `css/style.css` | Screens, timer, jar, map, bubbles, touch buttons |
-| `js/party.js` | The rooftop ending |
-| `js/game.js` | Riding, order flow, OUT, camera |
+| `js/data.js` | Rides, story and every Tamil line. Change slang here |
+| `js/drama.js` | Story, auto stand, chase and the peace talk |
+| `js/game.js` | Riding, ride order, OUT, camera |
+| `js/models.js`, `js/city.js`, `js/traffic.js` | People and vehicles, the town, traffic |
+| `js/audio.js`, `js/voice.js` | Sounds, music, cartoon voices |
+| `js/ui.js`, `css/style.css`, `index.html` | Loading screen, screens, map, bubbles |
 
 ## Test it
 
@@ -72,11 +61,14 @@ Shout while the white line is in the green part of the bar.
 node E:\projects\game_develop\tests\sim.js 3
 ```
 
-A test rider plays the real game code without a browser. It checks that a clean ride leaves 15 to 45 seconds on every order, that OUT comes at 0:00, that three hits ruin the cake, that each bad driver answers to the right shout, and that a whole game reaches the ending. It takes a few minutes. `node tests/voice.js` checks the voices. `tests/models.html` shows all the models on one page.
+Plays the real game code without a browser. It does not check how anything looks or sounds.
+
+## The earlier delivery game
+
+It is kept under the git tag `delivery-game`.
 
 ## Credits
 
 - Road layout based on map data © OpenStreetMap contributors (ODbL), with distances shortened
-- Computer voices: [Indic Tiny TTS Tamil](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil) by Sulabh Katiyar (CC BY 4.0), trained on [Rasa](https://huggingface.co/datasets/ai4bharat/Rasa) by AI4Bharat: Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024 (CC BY 4.0), with the Vocos vocoder (MIT). Pitch, speed and tone changed per character
 - Three.js r128, MIT licence (`lib/three-LICENSE.txt`)
 - Baloo Thambi 2 font, SIL Open Font License (`fonts/OFL.txt`)

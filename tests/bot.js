@@ -13,7 +13,7 @@ const Bot = (() => {
     const v = Traffic.ev; if (v && v.ctrl && v.ctrl.asking && v.ctrl.ask / Traffic.ASK > .4) Game.shout(Traffic.policeNear() ? 0 : DRIVERS[v.kind].best);
   }
   function order(i, max = 130) {
-    const r = Game.run; Game.shuffle = false; UI.read = () => inp; Game.manual = true; if (i) { const p = City.place(ORDERS[i - 1].drop); Game.b.e = p.e; Game.b.s = p.s; } r.i = i; r.money = ORDERS.slice(0, i).reduce((a, o) => a + o.pay, 0); Game.nextOrder(); document.querySelector('#order .big').click(); let t = 0, got = 0, crashes = 0, was = 0, slow = 0, lost = {}, shouts = r.good || 0, log = [];
+    const r = Game.run; Game.shuffle = false; UI.read = () => inp; Game.manual = true; r.i = i; r.money = ORDERS.slice(0, i).reduce((a, o) => a + o.pay, 0); Game.nextOrder(); document.querySelector('#order .big').click(); let t = 0, got = 0, crashes = 0, was = 0, slow = 0, lost = {}, shouts = r.good || 0, log = [];
     while (Game.state === 'ride' && t < max) { think(); Game.step(1 / 60); t += 1 / 60; if (Game.b.v < 9 && r.crash <= 0) { const k = r.freeze > 0 ? 'police' : r.hold > 0 ? 'pickup' : Traffic.ev && Traffic.ev.ctrl ? Traffic.ev.kind : 'other'; lost[k] = (lost[k] || 0) + 1 / 60; } if (r.has && !got) got = t; if (Game.b.v < 3 && r.crash <= 0) { slow += 1 / 60; if (slow > 2.5) { slow = -99; log.push(['stuck', Math.round(t), Game.b.e.id, Math.round(Game.b.s), Traffic.ev ? Traffic.ev.kind + (Traffic.ev.ctrl || {}).st : '']); } } else slow = 0; if (r.crash > 0 && !was) { crashes++; log.push([Math.round(t), Game.b.e.id, r.hitBy]); r.hitBy = 'wall'; } was = r.crash > 0; }
     return { order: i + 1, state: Game.state, used: +t.toFixed(1), left: +r.time.toFixed(1), pickup: +got.toFixed(1), crashes, at: log, shouts: (r.good || 0) - shouts, hits: r.hits, lost: Object.entries(lost).map(q => q[0] + ' ' + q[1].toFixed(0)).join(', ') };
   }
@@ -21,6 +21,6 @@ const Bot = (() => {
   const settle = () => { for (let i = 0; i < 6 && Game.state === 'door'; i++) document.querySelector('#talk') ? document.querySelector('#talk').click() : 0; };
   /* several tries of each order: time used on rides without a crash, and how often it is finished */
   function table(n = 5) { return ORDERS.map((o, i) => { if (!i) Game.begin(); const L = Array.from({ length: n }, () => order(i)), clean = L.filter(x => !x.crashes && x.state !== 'out'); return { order: i + 1, clean: clean.map(x => x.used), withCrash: L.filter(x => x.crashes).map(x => [x.used, x.crashes, x.state, ...x.at.map(a => a.join('@'))]) }; }); }
-  function playAll(from = 0) { const out = []; for (let i = from; i < 9; i++) { const o = order(i); out.push(o); if (o.state === 'out' || o.state === 'ride') break; settle(); } return out; }
+  function playAll(from = 0) { const out = []; for (let i = from; i < 6; i++) { const o = order(i); out.push(o); if (o.state === 'out' || o.state === 'ride') break; settle(); } return out; }
   return { order, playAll, table, think, inp, settle, free() { UI.read = human; Game.manual = false; } };
 })();

@@ -155,3 +155,32 @@ b { font-weight: 700; }
 /* the friend talks beside the bike, so the road stays clear */
 @media (orientation: landscape) { .bub.side::after { left: auto; right: -14px; bottom: auto; top: 22px; width: 14px; height: 18px; margin: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); } }
 @media (orientation: portrait) { .bub.side::after { display: none; } }
+
+/* ---------- TRAPIDO: loading road, green highway boards, story and the stand meter ---------- */
+#splash { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(#7cc4f2 0 45%, #d9f0ff 62%, #6fa05a 62% 100%); font-family: "Baloo Thambi 2", "Nirmala UI", sans-serif; }
+#splash .hills { position: absolute; left: -10%; right: -10%; top: 50%; height: 14%; background: radial-gradient(60% 100% at 20% 100%, #567d68 70%, #0000 71%), radial-gradient(50% 80% at 68% 100%, #4b7260 70%, #0000 71%); }
+#splash .tar { position: absolute; inset: 62% 0 0; background: #3b3d42; border-top: 6px solid #f3f1e6; }
+#splash .tar::after { content: ""; position: absolute; left: 0; right: -120px; top: 38%; height: 8px; background: repeating-linear-gradient(90deg, #ffd21f 0 60px, #0000 60px 120px); animation: lane .5s linear infinite; }
+@keyframes lane { to { transform: translateX(-120px); } }
+.gb { background: #0a6b3b; color: #fff; border: 3px solid #fff; border-radius: 10px; outline: 4px solid #0a6b3b; text-align: center; padding: 6px 16px; line-height: 1.2; box-shadow: 0 8px 18px #0005; }
+.gb b { display: block; font-size: clamp(15px, 2.6vw, 24px); } .gb span { display: block; font-size: clamp(12px, 1.8vw, 17px); } .gb em { font-style: normal; font-size: 14px; }
+.gb.main { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 10px 26px; }
+.gb.main b { font-size: clamp(24px, 6vw, 58px); } .gb.main span { font-size: clamp(16px, 3vw, 30px); }
+#splash .signs { position: absolute; top: 40%; left: 0; right: 0; display: flex; justify-content: space-around; gap: 10px; padding: 0 10px; }
+#splash .loader { position: absolute; left: 6%; right: 6%; bottom: 14%; height: 14px; border-radius: 9px; background: #1d1e22; border: 2px solid #fff; }
+#splash .loader i { position: absolute; inset: 0; border-radius: 9px; background: #35e0b0; transform-origin: 0 50%; animation: fill 3.8s cubic-bezier(.3,.6,.5,1) forwards; }
+#splash .loader svg { position: absolute; bottom: 6px; width: 90px; height: 66px; left: 0; animation: go 3.8s cubic-bezier(.3,.6,.5,1) forwards; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes go { from { left: -20px; } to { left: calc(100% - 72px); } }
+#splash p { position: absolute; bottom: 5%; left: 0; right: 0; text-align: center; color: #fff; font-size: 17px; font-weight: 700; margin: 0; }
+.logo { width: .9em; height: .9em; vertical-align: -.1em; margin-right: .18em; }
+#start h1 .logo { display: inline-block; } #start h1 .logo + span { display: inline-block; margin-left: 0; vertical-align: bottom; }
+#story { grid-template-rows: auto auto 1fr auto; justify-items: center; align-content: stretch; background: linear-gradient(#1c1210aa, #1c121000 22%); color: var(--cream); }
+#story .chap { grid-row: 1; margin: 0; font-size: clamp(18px, 3vw, 28px); font-weight: 800; color: var(--yellow); text-shadow: 0 2px 6px #000; text-align: center; }
+#story .sbar { grid-row: 2; width: min(420px, 80vw); height: 6px; background: #fff4; border-radius: 4px; margin-top: 6px; } #story .sbar i { display: block; height: 100%; width: 0; background: #35e0b0; border-radius: 4px; }
+#story .tapme { grid-row: 3; align-self: end; margin: 0; font-size: 15px; text-shadow: 0 2px 6px #000; }
+#story .skip { grid-row: 4; justify-self: end; font-size: 18px; padding: 6px 22px; }
+#spy { position: fixed; left: 50%; top: 110px; transform: translateX(-50%); width: min(300px, 70vw); background: #1c1210d9; color: #fff5dd; border-radius: 14px; padding: 8px 12px; text-align: center; z-index: 6; }
+#spy[hidden] { display: none; } #spy .meter { height: 10px; background: #fff3; border-radius: 6px; margin: 5px 0 7px; overflow: hidden; } #spy .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35e0b0, #ffd21f, #ff4a2e); }
+#spy button { font: inherit; font-weight: 800; font-size: 18px; border: 0; border-radius: 10px; padding: 4px 18px; background: #ffd21f; color: #1c1210; cursor: pointer; } #spy button:disabled { opacity: .4; } #spy kbd { margin-left: 8px; font-size: 12px; }
+@media (max-height: 520px) { .gb.main { top: 6%; } #splash .signs { top: 38%; } .gb em { display: none; } #spy { top: 84px; } }

@@ -3,75 +3,63 @@
 
 const L = (ta, tl, en) => ({ ta, tl, en });
 
-const TICKET = 3000;          // party entry for two
-const ORDER_TIME = 120;       // seconds for one order
+const TICKET = 680;           // a full day: all six fares
+const ORDER_TIME = 120;       // seconds for one ride
 
-/* place = [road start, road end, how far along 0-1, side: -1 left / 1 right] */
+/* place = [road start, road end, how far along 0-1, side: -1 left / 1 right]
+   who = the customer's voice, look = [PEOPLE key, changes]. end = lines at the drop: ['cust' | 'hero', line] */
 const ORDERS = [
-  { name: 'Tea and bajji', who: 'Shop owner', pay: 200, sky: 'morning', traffic: 14, bad: ['uncle'],
-    pick: ['H3', 'H4', .2, -1], drop: ['G', 'N1', .24, -1], from: '100 Feet Road tea stall', to: 'Gandhipuram bus stand',
-    note: 'Tea getting cold. Go!',
-    ride: [L('மச்சா, ஒரு பஜ்ஜி மட்டும் டேஸ்ட் பாக்கறேன்!', 'Machaa, oru bajji mattum taste paakkaren!', 'Just tasting one bajji, bro!')],
-    end: [['cust', L('ஏனுங் தம்பி, ஆறு பஜ்ஜி சொன்னேன். அஞ்சு தான் இருக்கு!', 'Yenung thambi, aaru bajji sonnen. Anju thaan irukku!', 'I ordered six bajjis. There are only five!')],
-          ['friend', L('அது… காத்துல பறந்துருச்சுங்ணா!', 'Adhu… kaathula parandhuruchunganna!', 'That one… flew away in the wind, brother!')]] },
-  { name: 'Forgotten lunch box', who: 'Office worker', pay: 250, sky: 'morning', traffic: 18, bad: ['uncle'],
-    pick: ['G', 'B1', .7, -1], drop: ['CC2', 'CC3', .6, -1], from: 'Gandhipuram, Bharathiar Road', to: 'Cross Cut Road textile shop',
-    note: 'Lunch time in 2 minutes!',
-    ride: [L('வாசனைய பாத்தா… முருங்கக்கா சாம்பார்! பத்துக்கு எட்டு!', 'Vaasanaiya paatha… murungakka sambar! Pathukku ettu!', 'By the smell… drumstick sambar! Eight out of ten!')],
-    end: [['friend', L('அண்ணா, ரசத்துல கொஞ்சம் உப்பு கம்மிங்!', 'Anna, rasathula konjam uppu kammi-ng!', 'Brother, the rasam needs a little salt!')],
-          ['cust', L('டப்பாவ தொறந்தியா நீ?!', 'Dabbava thorandhiya nee?!', 'You opened my lunch box?!')]] },
-  { name: 'Wedding saree', who: "Bride's mother", pay: 300, sky: 'noon', traffic: 20, bad: ['uncle'], gag: 'saree',
-    pick: ['CC1', 'CC2', .25, -1], drop: ['D2', 'D3', .9, -1], from: 'Cross Cut Road silk shop', to: 'RS Puram, DB Road',
-    note: 'The wedding cannot start without it!',
-    ride: [L('டேய், எனக்கு ஒண்ணுமே தெரியல! நான் சூப்பர்மேனா?', 'Dei, enakku onnume theriyala! Naan superhero-va?', "I can't see anything! Am I a superhero now?")],
-    end: [['cust', L('தம்பி, சேலைய நீ ஏன் கட்டிட்டு இருக்க?', 'Thambi, selaiya nee yen kattittu irukka?', 'Boy, why are YOU wearing the saree?')],
-          ['friend', L('ட்ரையல் பாத்தேங்மா. செமயா இருக்கு!', 'Trial paathen-gma. Semaya irukku!', 'Just a trial, madam. Fits great!')]] },
-  { name: 'Birthday cake', who: 'Birthday child', pay: 350, sky: 'noon', traffic: 20, bad: ['phone', 'uncle'], gag: 'cake', fragile: 3,
-    pick: ['D1', 'D2', .5, -1], drop: ['R0', 'R1', .15, -1], from: 'RS Puram bakery', to: 'Race Course',
-    note: 'Three hard hits and the cake is gone!',
-    ride: [L('என் தலைய விட கேக்கு முக்கியம்டா!', 'En thalaiya vida cake-u mukkiyam-da!', 'This cake matters more than my head!')],
-    end: [['cust', L('அங்கிள், கேக்குக்கு எதுக்கு ஹெல்மெட்?', 'Uncle, cake-ukku edhukku helmet?', 'Uncle, why is the cake wearing a helmet?')],
-          ['friend', L('அங்கிளா?! நான் அண்ணாடா!', 'Uncle-aa?! Naan anna-da!', 'Uncle?! Call me brother!')]] },
-  { name: 'Cricket trophy', who: 'Cricket coach', pay: 400, sky: 'sunset', traffic: 20, bad: ['boys', 'phone'], gag: 'trophy', closed: ['U-A1', 'AS-R3'], wind: true,
-    pick: ['R1', 'R2', .3, 1], drop: ['AS', 'B2', .3, -1], from: 'Race Course ground', to: 'Anna Statue, by the flyover',
-    note: 'Avinashi Road is blocked. Take the flyover!',
-    ride: [L('தேங்க்யூ கோயம்புத்தூர்! இந்தக் கப்பு உங்களுக்காக!', 'Thank you Coimbatore! Indha cup-u ungalukkaaga!', 'Thank you Coimbatore! This cup is for you!')],
-    end: [['cust', L('நீங்க எந்த டீம்ல வெளையாடுனீங்க?', 'Neenga endha team-la velayaadineenga?', 'Which team did you play for?')],
-          ['friend', L('டெலிவரி டீம்ங்ணா. கேப்டன்!', 'Delivery team-nganna. Captain!', 'Delivery team, brother. Captain!')]] },
-  { name: 'Urgent medicine', who: 'Grandfather', pay: 450, sky: 'rain', traffic: 20, bad: ['uncle'],
-    pick: ['AS', 'A1', .5, -1], drop: ['M2', 'M3', .4, -1], from: 'Anna Statue medical shop', to: 'RS Puram',
+  { name: 'College exam ride', who: 'student', man: 'College boy', look: ['Hostel', {}], pay: 80, sky: 'morning', traffic: 16, bad: [],
+    start: ['CC1', 'CC2', .72, 1], pick: ['CC1', 'CC2', .25, -1], drop: ['D2', 'D3', .9, -1], from: 'Cross Cut Road auto stand', to: 'RS Puram, DB Road',
+    note: 'Exam at ten. Do not get seen!',
+    talk: [['cust', L('அண்ணா, எக்ஸாமுக்கு லேட்டு. ஆட்டோ அண்ணாவுக்கு அதுல டவுட்டு!', 'Anna, exam-ukku late-u. Auto anna-vukku adhula doubt-u!', 'I am late for my exam. The auto brother has doubts!')],
+           ['hero', L('நீ பாஸ் ஆகறியோ இல்லையோ, நான் தப்பிக்கணும்!', 'Nee pass aagariyo illaiyo, naan thappikkanum!', 'Pass or fail, I need to escape!')]],
+    end: [['cust', L('அண்ணா, பரீட்சைல பைக் டாக்ஸி பத்தி கட்டுரை வந்தா நீங்க தான் ஹீரோ!', 'Anna, pareetchai-la bike taxi pathi katturai vandha neenga thaan hero!', 'If the exam asks about bike taxis, you are my hero!')],
+          ['hero', L('மார்க் வேணாம்பா, ஃபைவ் ஸ்டார் குடு!', 'Mark venaam-pa, five star kudu!', 'No marks needed, give five stars!')]] },
+  { name: 'Shopping akka', who: 'akka', man: 'Akka with ten bags', look: ["Bride's", {}], pay: 90, sky: 'noon', traffic: 18, bad: [],
+    start: ['G', 'N1', .24, -1], pick: ['G', 'B1', .7, -1], drop: ['CC2', 'CC3', .6, -1], from: 'Gandhipuram, Bharathiar Road', to: 'Cross Cut Road',
+    note: 'Ten shopping bags on one bike!',
+    talk: [['cust', L('தம்பி, பத்து பை இருக்கு. பதினோராவது நீ வெச்சுக்கோ!', 'Thambi, pathu pai irukku. Padhinoraavadhu nee vechukko!', 'I have ten bags. You hold the eleventh!')],
+           ['hero', L('அக்கா, இது பைக்கா, லாரியா?', 'Akka, idhu bike-aa, lorry-aa?', 'Sister, is this a bike or a lorry?')]],
+    end: [['cust', L('ஐயோ! ஒன்பது பை தான் இருக்கு!', 'Aiyo! Onbadhu pai thaan irukku!', 'Oh no! Only nine bags!')],
+          ['hero', L('பத்தாவது ஆட்டோ அண்ணா கைல. போய் வாங்கிக்கோங்க!', 'Pathaavadhu auto anna kai-la. Poi vaangikkonga!', 'The auto brother has the tenth. Go and get it!')]] },
+  { name: 'Bus stand rush', who: 'paati', man: 'Paati', look: ["Bride's", { hair: '#e9e6e0', saree: '#2f6b47', fat: 1.2 }], pay: 120, sky: 'noon', traffic: 20, bad: [],
+    start: ['CC2', 'CC3', .6, -1], pick: ['H3', 'H4', .2, -1], drop: ['G', 'N1', .24, -1], from: '100 Feet Road auto stand', to: 'Gandhipuram town bus stand',
+    note: 'The biggest auto stand. Sneak in!',
+    talk: [['cust', L('பேராண்டி, இன்னும் வேகமா போடா! நான் சின்ன வயசுல சைக்கிள் ரேஸ் சாம்பியன்!', 'Peraandi, innum vegama poda! Naan chinna vayasula cycle race champion!', 'Faster, grandson! I was a cycle race champion!')],
+           ['hero', L('பாட்டி, புடிச்சுக்கோங்க. பல்லு விழுந்தா நான் பொறுப்பு இல்ல!', 'Paati, pudichukkonga. Pallu vizhundhaa naan poruppu illa!', 'Hold tight, granny. I am not responsible for your teeth!')]],
+    end: [['cust', L('சூப்பர் ரைடு டா! ரிட்டர்ன்ல வீலிங் பண்ணு!', 'Super ride da! Return-la wheeling pannu!', 'Super ride! Do a wheelie on the way back!')],
+          ['hero', L('பாட்டி, உங்களுக்கு ஆட்டோ தான் சேஃப்டி!', 'Paati, ungalukku auto thaan safety!', 'Granny, an auto is safer for you!')]] },
+  { name: 'Loud phone sir', who: 'talker', man: 'Phone sir', look: ['Office', {}], pay: 110, sky: 'sunset', traffic: 20, bad: [],
+    start: ['D2', 'D3', .9, -1], pick: ['D1', 'D2', .5, -1], drop: ['R0', 'R1', .15, -1], from: 'RS Puram auto stand', to: 'Race Course',
+    note: 'He cannot stop talking loudly!',
+    talk: [['cust', L('ஹலோ! ஆமா, பைக் டாக்ஸில தான் வரேன்! ரொம்ப ரகசியமா!', 'Hello! Aama, bike taxi-la thaan varen! Romba ragasiyama!', 'Hello! Yes, I am coming by bike taxi! Very secretly!')],
+           ['hero', L('சார், ரகசியத்த மைக் வெச்சு சொல்றீங்களே!', 'Sir, ragasiyatha mic vechu solreengale!', 'Sir, you are announcing the secret on a mic!')]],
+    end: [['cust', L('ஹலோ! டிரைவர் சூப்பர், ஆனா பயந்தாங்கொள்ளி!', 'Hello! Driver super, aana bayandhaangolli!', 'Hello! Great driver, but a scaredy cat!')],
+          ['hero', L('சார், அத ஃபோன் வெச்சதுக்கு அப்புறம் சொல்லுங்க!', 'Sir, adha phone vechadhukku appuram sollunga!', 'Sir, say that after you hang up!')]] },
+  { name: 'Rainy day uncle', who: 'maama', man: 'Maama', look: ['uncle', {}], pay: 130, sky: 'rain', traffic: 20, bad: [],
+    start: ['AS', 'B2', .3, -1], pick: ['AS', 'A1', .5, -1], drop: ['M2', 'M3', .4, -1], from: 'Anna Statue auto stand', to: 'RS Puram',
     note: 'Road is wet. Brake early!',
-    ride: [L('மழைல நனைஞ்சா முடி போயிரும்டா!', 'Mazhai-la nanainja mudi poyirum-da!', "My hairstyle won't survive this rain!")],
-    end: [['cust', L('எனக்கு ஒண்ணும் இல்ல தம்பி. பேச ஆள் இல்ல, அதான் கூப்பிட்டேன்.', 'Enakku onnum illa thambi. Pesa aal illa, adhaan kooptten.', "I'm fine, boy. I had no one to talk to, so I called.")],
-          ['friend', L('தாத்தா! நாளைக்கு வந்து பேசறோம், ப்ராமிஸ்!', 'Thaatha! Naalaikku vandhu pesarom, promise!', "Grandpa! We'll come and talk tomorrow, promise!")]] },
-  { name: 'Hot biryani', who: 'Hostel students', pay: 500, sky: 'night', traffic: 22, bad: ['phone', 'boys'], gag: 'dogs', closed: ['M2-N1'],
-    pick: ['M1', 'M2', .5, 1], drop: ['R0', 'R1', .4, -1], from: 'RS Puram biryani shop', to: 'Race Course hostel',
-    note: 'One road is closed. Do not look behind!',
-    ride: [L('மச்சா, பின்னாடி பாக்காத. நமக்கு ஃபேன்ஸ் வந்துருக்காங்க!', 'Machaa, pinnaadi paakkaadha. Namakku fans vandhurukkaanga!', "Don't look back, bro. We have fans now!")],
-    end: [['cust', L('பிரியாணி சரி… இந்த நாய்ங்க எங்க இருந்து வந்துச்சு?', 'Biryani seri… indha naainga enga irundhu vandhuchu?', 'Biryani is fine… where did these dogs come from?')],
-          ['friend', L('சைடு டிஷ்ஷுக்கு வெயிட்டிங்!', 'Side dish-ukku waiting!', 'They are waiting for the side dish!')]] },
-  { name: 'Wedding ring', who: 'Nervous groom', pay: 550, sky: 'night', traffic: 26, bad: ['uncle', 'phone', 'boys'],
-    pick: ['R1', 'R2', .8, -1], drop: ['G', 'H1', .5, -1], from: 'Race Course jewellery shop', to: 'Gandhipuram wedding hall',
-    note: 'Every bad driver in Kovai is out tonight!',
-    ride: [L('மச்சா… மோதிரம் வெரல்ல மாட்டிக்கிச்சு!', 'Machaa… modhiram veralla maattikkichu!', 'Bro… the ring is stuck on my finger!')],
-    end: [['cust', L('மோதிரம் எங்க? ஏன் கைய மறைக்கற?', 'Modhiram enga? Yen kaiya maraikkara?', 'Where is the ring? Why are you hiding your hand?')],
-          ['friend', L('சோப்பு இருக்குங்களா? இல்லேனா நான் தான் பொண்ணு!', 'Soap-u irukkungala? Illenaa naan thaan ponnu!', "Do you have soap? If not, I'm the bride!")]] },
-  { name: 'PARTY TIME!', who: 'Hotel Rooftop Machaan', pay: 0, sky: 'night', traffic: 24, bad: ['uncle', 'boys', 'phone'], final: true,
-    pick: null, drop: ['R2', 'R3', .5, -1], from: 'Gandhipuram', to: 'Hotel Rooftop Machaan, Race Course',
-    note: 'The gate closes in 2 minutes!',
-    ride: [L('மூவாயிரம் ரூவா! இன்னைக்கு நம்ம நைட்டுடா!', 'Moovaayiram roova! Innaikku namma night-u da!', 'Three thousand rupees! Tonight is OUR night!')], end: [] }
+    talk: [['cust', L('தம்பி, மழைல குடை புடிக்கட்டுமா? உனக்கு இல்ல, எனக்கு!', 'Thambi, mazhai-la kudai pudikkattuma? Unakku illa, enakku!', 'Shall I open the umbrella? For me, not for you!')],
+           ['hero', L('மாமா, குடைய விரிச்சா நம்ம ஊட்டிக்கே பறந்துருவோம்!', 'Maama, kudaiya viricha namma Ooty-kke parandhuruvom!', 'Open it and we will fly to Ooty!')]],
+    end: [['cust', L('நனைஞ்சுட்டேன். ஆனா ஆட்டோ மீட்டர விட கம்மி தான்!', 'Nananjutten. Aana auto meter-a vida kammi thaan!', 'I am soaked. Still cheaper than the auto meter!')],
+          ['hero', L('மெதுவா மாமா! அந்த வார்த்தைய சொன்னா எனக்கு தான் அடி!', 'Medhuva maama! Andha vaarthaiya sonna enakku thaan adi!', 'Quietly! If they hear that, I get beaten!')]] },
+  { name: 'The last ride', who: 'machi', man: 'Night shift guy', look: ['Cricket', {}], pay: 150, sky: 'night', traffic: 20, bad: [], final: true,
+    start: ['R0', 'R1', .4, -1], pick: ['R1', 'R2', .8, -1], drop: ['G', 'H1', .5, -1], from: 'Race Course auto stand', to: 'Gandhipuram',
+    note: 'One last ride for today.',
+    talk: [['cust', L('ப்ரோ, இன்னைக்கு ஆட்டோ அண்ணாங்க கூட்டமா இருக்காங்க!', 'Bro, innaikku auto anna-nga koottama irukkaanga!', 'Bro, there is a crowd of auto drivers today!')],
+           ['hero', L('பயப்படாத. நான் தான் பயப்படறேனே, அது போதும்!', 'Bayappadaadha. Naan thaan bayappadarene, adhu podhum!', 'Do not worry. I am scared enough for both of us!')]],
+    end: [] }
 ];
 
-/* What the friend says the money can buy */
-const JAR = {
-  1: L('இந்தக் காசுக்கு ஒரு சோடா, ரெண்டு ஸ்ட்ரா!', 'Indha kaasukku oru soda, rendu straw!', 'This buys one soda with two straws!'),
-  2: L('பார்க்கிங் கட்டலாம். உள்ள போக முடியாது!', 'Parking kattalaam. Ulla poga mudiyaadhu!', "We can pay for parking. We can't go in!"),
-  3: L('வாட்ச்மேன் கூட செல்ஃபி எடுக்கலாம்!', 'Watchman kooda selfie edukkalaam!', 'We can take a selfie with the watchman!'),
-  4: L('வெளிய நின்னு பாட்டு கேக்கலாம்!', 'Veliya ninnu paattu kekkalaam!', 'We can stand outside and enjoy the bass!'),
-  5: L('ஒருத்தர் உள்ள போலாம். நான் தான் போவேன்!', 'Oruthar ulla polaam. Naan thaan poven!', 'One person can go in. That is me!'),
-  6: L('சரி சரி, நீயும் வா. ஆனா பாதி உடம்பு தான்!', 'Seri seri, neeyum vaa. Aana paadhi odambu thaan!', 'Fine, you come too. But only half of you!'),
-  7: L('இன்னும் ஒரே ஆர்டர்! சட்டைய அயர்ன் பண்ணு!', 'Innum ore order! Sattaiya iron pannu!', 'One more order! Iron the party shirt!'),
-  8: L('ஜாடி ஃபுல்! பார்ட்டி சட்டைய போடுடா!', 'Jaadi full! Party sattaiya podu da!', 'The jar is full! Party shirt on!')
+/* What the rider says about the money after each ride */
+const NOTE = {
+  1: L('முதல் சவாரி காசு! டீ குடிக்கலாம், பஜ்ஜி கிடையாது!', 'Mudhal savaari kaasu! Tea kudikkalaam, bajji kidaiyaadhu!', 'First fare! Tea yes, bajji no!'),
+  2: L('பெட்ரோல் காசு வந்துருச்சு!', 'Petrol kaasu vandhuruchu!', 'Petrol money is in!'),
+  3: L('அம்மா மருந்துக்கு ஆச்சு!', 'Amma marundhukku aachu!', 'That covers mum medicine!'),
+  4: L('EMI-ல பாதி வந்துருச்சு!', 'EMI-la paadhi vandhuruchu!', 'Half the EMI is in!'),
+  5: L('இன்னும் ஒரே சவாரி, வாடகை ஓகே!', 'Innum ore savaari, vaadagai okay!', 'One more ride and the rent is done!'),
+  6: L('இன்னைக்கு போதும்!', 'Innaikku podhum!', 'Enough for today!')
 };
 
 /* Three shout levels: 0 polite, 1 hot, 2 full fire */
@@ -174,51 +162,68 @@ const DRIVERS = {
 };
 
 const LINES = {
-  crash: [L('ஐயோ! என் பார்ட்டி சட்டை!', 'Aiyo! En party sattai!', 'Oh no! My party shirt!'),
-          L('மச்சா, உயிரோட தான் இருக்கோமா?', 'Machaa, uyiroda thaan irukkoma?', 'Bro, are we still alive?'),
-          L('யூடியூப்ல ஓட்ட கத்துக்கிட்டியா?', 'YouTube-la otta kathukkittiya?', 'Did you learn riding on YouTube?'),
-          L('இடிச்சது வண்டி இல்லடா, என் கனவு!', 'Idichadhu vandi illada, en kanavu!', 'You did not hit a vehicle. You hit my dreams!'),
-          L('நான் பின்னாடி இருக்கேன்னு ஞாபகம் இருக்கா?', 'Naan pinnaadi irukken-nu nyaabagam irukka?', 'Do you remember that I am sitting behind you?')],
-  cow: L('கோமாதா, வழி விடு தாயே!', 'Gomaadha, vazhi vidu thaaye!', 'Mother cow, please let us go!'),
-  half: L('டேய், ஒரு நிமிஷம் தான்டா!', 'Dei, oru nimisham thaanda!', 'Only one minute left!'),
-  thirty: L('டேய், முப்பது செகண்டு தான்டா!', 'Dei, muppadhu second-u thaanda!', 'Only thirty seconds left!'),
+  crash: [L('ஐயோ! EMI வண்டி!', 'Aiyo! EMI vandi!', 'Oh no! The bike is still on EMI!'),
+          L('உயிரோட தான் இருக்கோமா?', 'Uyiroda thaan irukkoma?', 'Are we still alive?'),
+          L('ஆட்டோ கிட்ட தப்பிச்சு செவுத்துல மாட்டிக்கிட்டேனே!', 'Auto kitta thappichu sevuthula maattikkittene!', 'I escaped the auto and found a wall!')],
+  half: L('ஒரு நிமிஷம் தான் இருக்கு!', 'Oru nimisham thaan irukku!', 'Only one minute left!'),
+  thirty: L('முப்பது செகண்டு தான்!', 'Muppadhu second-u thaan!', 'Only thirty seconds!'),
   ten: L('பத்து! ஓட்டுடா ஓட்டுடா!', 'Pathu! Ottuda ottuda!', 'Ten! Ride, ride!'),
-  got: L('பார்சல் வந்துருச்சு, போலாம் ரைட்!', 'Parcel vandhuruchu, polaam right!', 'Got the parcel, go go!'),
-  dance: L('ஸ்டெப்பு எப்படி மச்சா?', 'Step-u eppadi machaa?', "How's my dance step?"),
-  dad: L('டேய், எங்கடா இருக்க?', 'Dei, engada irukka?', 'Where are you, son?'),
-  library: L('அப்பா, லைப்ரரில இருக்கேன்பா!', 'Appa, library-la irukken-pa!', "Dad, I'm at the library!"),
-  dad2: L('லைப்ரரில எதுக்குடா பஸ் ஹாரன்?', 'Library-la edhukkuda bus horn?', 'Why is there a bus horn in the library?'),
+  right: L('ரைட்ல திரும்பணும்!', 'Right-la thirumbanum!', 'Turn right!'),
+  left: L('லெஃப்ட்ல திரும்பணும்!', 'Left-la thirumbanum!', 'Turn left!'),
+  back: L('வழி தப்பு, திரும்பு!', 'Vazhi thappu, thirumbu!', 'Wrong way, turn around!'),
   angry: L('தொண்டை போச்சுடா! கொஞ்சம் தண்ணி குடு!', 'Thondai pochuda! Konjam thanni kudu!', 'My throat is gone! Give me water!'),
   police: L('ஏய்! என்ன சத்தம் இங்க?', 'Ei! Enna sattham inga?', 'Hey! What is this noise?'),
-  right: L('மச்சா, அக்கட்ட திரும்பு!', 'Machaa, akkatta thirumbu!', 'Bro, turn that side! (right)'),
-  left: L('மச்சா, இக்கட்ட திரும்பு!', 'Machaa, ikkatta thirumbu!', 'Bro, turn this side! (left)'),
-  back: L('டேய், வந்த வழியே திரும்புடா!', 'Dei, vandha vazhiye thirumbuda!', 'Hey, turn around!'),
-  cakehit: L('கேக்கு அழுவுதுடா!', 'Cake-u azhuvudhu-da!', 'The cake is crying!'),
-  out: [L('பார்ட்டி போச்சு, பரோட்டா தான் மிச்சம்!', 'Party pochu, parotta thaan micham!', 'No party, only parotta is left!'),
-        L('போச்சு! எல்லாம் போச்சு!', 'Pochu! Ellaam pochu!', 'Gone! Everything is gone!'),
-        L('உன்ன நம்பி சட்டை வேற அயர்ன் பண்ணேன்!', 'Unna nambi sattai vera iron pannen!', 'I even ironed my shirt, trusting you!')],
-  start: L('மச்சா, வண்டி எடு! பார்ட்டிக்கு காசு வேணும்!', 'Machaa, vandi edu! Partykku kaasu venum!', 'Bro, take the bike! We need party money!')
+  out: [L('கஸ்டமர் நடந்தே போயிட்டாரு!', 'Customer nadandhe poyittaaru!', 'The customer walked instead!'),
+        L('ஒரு ஸ்டார் ரேட்டிங் கன்ஃபார்ம்!', 'Oru star rating confirm!', 'A one star rating for sure!'),
+        L('போச்சு! எல்லாம் போச்சு!', 'Pochu! Ellaam pochu!', 'Gone! Everything is gone!')]
 };
 
-/* Small talk on quiet roads: the friend starts, the rider answers */
-const CHAT = [
-  [L('மச்சா, பார்ட்டில நான் ஹீரோ மாதிரி என்ட்ரி குடுக்கணும்!', 'Machaa, party-la naan hero maadhiri entry kudukkanum!', 'Bro, I need a hero entry at that party!'), L('மொதல்ல செருப்ப மாத்து!', 'Modhalla seruppa maathu!', 'First change your slippers!')],
-  [L('மச்சா, வண்டில ஏதோ சத்தம் வருதே?', 'Machaa, vandi-la edho sattham varudhe?', 'Bro, what is that noise from the bike?'), L('அது வண்டி இல்ல, உன் வயிறு!', 'Adhu vandi illa, un vayiru!', 'That is not the bike. That is your stomach!')],
-  [L('என்ன விட்டா இந்த ஊர்ல அழகன் யாரு?', 'Enna vitta indha oor-la azhagan yaaru?', 'Who in this town is more handsome than me?'), L('கண்ணாடி இல்லாத ஊருக்கு போலாம் வா!', 'Kannaadi illaadha oorukku polaam vaa!', 'Let us move to a town with no mirrors!')],
-  [L('மச்சா, டிப்ஸ் வந்தா ஆளுக்கு பாதி!', 'Machaa, tips vandha aalukku paadhi!', 'Bro, we split the tips half and half!'), L('நீ ஒக்காந்து வர்றதுக்கு எதுக்கு பாதி?', 'Nee okkaandhu varradhukku edhukku paadhi?', 'Half? For sitting?')],
-  [L('எனக்கு டான்ஸ் ஆடத் தெரியும்னு சொன்னேனா?', 'Enakku dance aada theriyum-nu sonnena?', 'Did I tell you I can dance?'), L('ஆமா, டாக்டர் கூட பயந்துட்டார்!', 'Aama, doctor kooda bayandhuttaar!', 'Yes. Even the doctor got scared!')],
-  [L('மச்சா, வேகமா போ! ஆனா மெதுவா போ!', 'Machaa, vegama po! Aana medhuva po!', 'Bro, go fast! But go slowly!'), L('அப்ப நீ எறங்கி நடந்து வா!', 'Appa nee erangi nadandhu vaa!', 'Then get down and walk!')],
-  [L('நாளைக்கு இருந்து நான் ஜிம்முக்கு போறேன்!', 'Naalaikku irundhu naan gym-ukku poren!', 'From tomorrow I am going to the gym!'), L('மூணு வருசமா அந்த நாளைக்கு வரவே இல்ல!', 'Moonu varusama andha naalaikku varave illa!', 'That tomorrow has not come for three years!')],
-  [L('மச்சா, நம்ம பேர்ல ஒரு சிலை வெப்பாங்களா?', 'Machaa, namma per-la oru silai veppaangala?', 'Bro, will they put up a statue of us?'), L('வெப்பாங்க, ஸ்பீட் பிரேக்கரா!', 'Veppaanga, speed breaker-aa!', 'They will. As a speed breaker!')]
+/* The opening story, about a minute: [who speaks, the card shown on screen, the line, seconds, camera shot] */
+const STORY = [
+  ['anna', 'காலை 6 மணி · ஆட்டோ ஸ்டாண்ட்', L('காலையில இருந்து உக்காந்திருக்கேன், ஒரு சவாரி கூட இல்ல.', 'Kaalaiyila irundhu ukkaandhirukken, oru savaari kooda illa.', 'Waiting since morning, not one ride.'), 6, 'wide'],
+  ['anna', 'இன்றைய வருமானம் ₹0 · டீசல் செலவு ₹300', L('டீசல் விலை ஏறுது, மீட்டர் ஓட மாட்டேங்குது!', 'Diesel vilai erudhu, meter oda maattengudhu!', 'Diesel goes up, the meter does not move!'), 6, 'anna'],
+  ['anna', 'ஆட்டோ லோன் · பசங்க ஸ்கூல் ஃபீஸ்', L('லோன் கட்டணும், பசங்க ஃபீஸ் கட்டணும். எங்க போவேன் நானு?', 'Loan kattanum, pasanga fees kattanum. Enga poven naanu?', 'The loan, the school fees. Where do I go?'), 7, 'auto'],
+  ['anna', 'ஸ்டாண்ட்ல காத்திருப்பு · 9 மணி நேரம்', L('முன்னாடி டீ குடிக்க நேரம் இருக்காது. இப்போ டீ மட்டும் தான் இருக்கு.', 'Munnaadi tea kudikka neram irukkaadhu. Ippo tea mattum thaan irukku.', 'Once there was no time for tea. Now there is only tea.'), 7, 'anna'],
+  ['hero', 'அதே ஊர்ல, இன்னொருத்தன்…', L('டிகிரி முடிச்சு ரெண்டு வருஷம். இன்னும் வேலை இல்ல.', 'Degree mudichu rendu varusham. Innum velai illa.', 'Two years after my degree, still no job.'), 6, 'hero'],
+  ['hero', 'வீட்டு வாடகை ₹6,000 · பைக் EMI ₹2,850', L('EMI மட்டும் மாசம் தவறாம என்னை தேடி வருது!', 'EMI mattum maasam thavaraama ennai thedi varudhu!', 'Only the EMI comes looking for me, every month!'), 6, 'bike'],
+  ['hero', 'அம்மா மருந்து · தங்கச்சி ஃபீஸ்', L('வேற வழி இல்ல. பைக் டாக்ஸி ஓட்டித்தான் ஆகணும்.', 'Vera vazhi illa. Bike taxi ottithaan aaganum.', 'No other way. I have to ride a bike taxi.'), 6, 'hero'],
+  ['hero', 'ஒரே ஒரு பிரச்சனை…', L('ஆனா ஆட்டோ அண்ணாங்க பாத்தா, என் முதுகு டோலக் ஆகிடும்!', 'Aana auto anna-nga paathaa, en mudhugu dolak aagidum!', 'But if the auto brothers see me, my back becomes a drum!'), 6, 'bike'],
+  ['anna', 'ரெண்டு பேருக்கும் கஷ்டம் · யாரும் வில்லன் இல்ல', L('பைக் டாக்ஸி மட்டும் கண்ல பட்டா… விடவே மாட்டேன்!', 'Bike taxi mattum kanla patta… vidave maatten!', 'If I spot a bike taxi, I will not let it go!'), 6, 'wide'],
+  ['hero', 'TRAPIDO · முதல் ரைடு வருது', L('ரைடு வந்துருச்சு. கடவுளே, காப்பாத்து!', 'Ride vandhuruchu. Kadavule, kaappaathu!', 'A ride has come. God, save me!'), 5, 'hero']
 ];
 
-/* Party ending, line by line */
-const PARTY = [
-  ['friend', L('வந்துட்டோம் மச்சா, உள்ள போலாம் வா!', 'Vandhuttom machaa, ulla polaam vaa!', "We made it, let's go in!")],
-  ['uncle', L('ஏந்தம்பி, நீங்களா? இது ஒன்வே டான்ஸ் ஃப்ளோர்!', 'Yen thambi, neengala? Idhu one-way dance floor!', 'You two? This is a one-way dance floor!')],
-  ['dad', L('டேய்… இது தான் உன் லைப்ரரியா?', 'Dei… idhu thaan un library-aa?', 'So… THIS is your library?')],
-  ['friend', L('அப்பா! நீங்க எப்படி இங்க?!', 'Appa! Neenga eppadi inga?!', 'Dad! How are YOU here?!')],
-  ['dad', L('அம்மாட்ட சொல்லாத. நானும் லைப்ரரில தான் இருக்கேன்!', 'Amma-tta sollaadha. Naanum library-la thaan irukken!', "Don't tell your mother. I'm at the library too!")]
+/* The stand, the pickup and the chase */
+const STAND = {
+  hello: L('அண்ணா, TRAPIDO நீங்க தானே?', 'Anna, TRAPIDO neenga thaane?', 'Brother, are you the TRAPIDO?'),
+  hush: L('அய்யோ, மெதுவா! நான் உங்க சித்தி பையன்!', 'Aiyo, medhuva! Naan unga sithi paiyan!', 'Quietly! I am your cousin!'),
+  doubt: L('சித்தி பையனா? OTP சொல்லி ஏறுற சித்தி பையன நான் பாத்ததே இல்ல!', 'Sithi paiyanaa? OTP solli erura sithi paiyana naan paathadhe illa!', 'A cousin who boards with an OTP? Never seen one!'),
+  act: L('மாமா! ஊர்ல இருந்து எப்ப வந்தீங்க?', 'Maama! Oorla irundhu eppa vandheenga?', 'Uncle! When did you come from the village?'),
+  otp: L('OTP சொல்லுங்க, ஆனா காதுல சொல்லுங்க.', 'OTP sollunga, aana kaadhula sollunga.', 'Tell me the OTP, but whisper it in my ear.'),
+  spotted: L('அதோ பைக் டாக்ஸி! விடாதீங்க!', 'Adho bike taxi! Vidaadheenga!', 'There is a bike taxi! Do not let him go!')
+};
+const CHASE = [
+  ['anna', L('டேய் நில்லுடா! மீட்டர் போடாமலே துரத்துறேன்!', 'Dei nilluda! Meter podaamale thurathuren!', 'Stop! I am chasing you without the meter!')],
+  ['anna2', L('அண்ணே, அந்த வயலட் சட்டைய புடிங்க!', 'Anne, andha violet sattaiya pudinga!', 'Catch that violet shirt!')],
+  ['cust', L('அண்ணா, ஆட்டோ கண்ணாடில என் மூஞ்சி தெரியுது!', 'Anna, auto kannaadi-la en moonji theriyudhu!', 'I can see my face in the auto mirror!')],
+  ['anna', L('உன் சித்தி பையன் லிஸ்ட்ல இது ஏழாவது!', 'Un sithi paiyan list-la idhu ezhaavadhu!', 'That is your seventh cousin today!')],
+  ['hero', L('அண்ணா, கனவுன்னு நெனச்சுக்கோங்க!', 'Anna, kanavu-nu nenachukkonga!', 'Brother, just think it was a dream!')],
+  ['anna2', L('என் ஆட்டோ பழசுடா, கோபம் புதுசு!', 'En auto pazhasuda, kobam pudhusu!', 'My auto is old, my anger is new!')]
+];
+const ESCAPE = [L('ச்சே! கேஸ் தீர்ந்துடுச்சு! நாளைக்கு வாடா!', 'Chae! Gas theerndhuduchu! Naalaikku vaada!', 'Out of gas! Come tomorrow!'),
+  L('மூச்சு வாங்குது… எனக்கு இல்ல, ஆட்டோவுக்கு!', 'Moochu vaangudhu… enakku illa, auto-vukku!', 'Out of breath. Not me, the auto!')];
+const CAUGHT = L('மாட்டுனியா! இந்த சவாரி காசு எங்க டீ செலவுக்கு!', 'Maattuniyaa! Indha savaari kaasu enga tea selavukku!', 'Got you! This fare pays for our tea!');
+
+/* The last ride: they catch him, sit down and talk. [who, line] */
+const PEACE = [
+  ['anna', L('டேய்! ஏன்டா தினமும் எங்க பொழப்புல கை வைக்கற?', 'Dei! Yenda dhinamum enga pozhappula kai vaikkara?', 'Why do you take our living every day?')],
+  ['hero', L('அண்ணா, அடிக்கறதுக்கு முன்னாடி ஒரு டீ. அப்புறம் என் கதைய கேளுங்க.', 'Anna, adikkaradhukku munnaadi oru tea. Appuram en kadhaiya kelunga.', 'One tea before you hit me. Then hear my story.')],
+  ['hero', L('வேலை இல்ல அண்ணா. வாடகை, EMI, அம்மா மருந்து. வேற வழி தெரியல.', 'Velai illa anna. Vaadagai, EMI, amma marundhu. Vera vazhi theriyala.', 'No job. Rent, EMI, medicine. I saw no other way.')],
+  ['anna', L('எனக்கும் அதே கதை தான்டா. சவாரி இல்ல, லோன் இருக்கு, ஃபீஸ் இருக்கு.', 'Enakkum adhe kadhai thaanda. Savaari illa, loan irukku, fees irukku.', 'My story is the same. No rides, a loan, school fees.')],
+  ['hero', L('அப்ப நம்ம ரெண்டு பேரும் ஒரே படகு தான் அண்ணா.', 'Appa namma rendu perum ore padagu thaan anna.', 'So we are both in the same boat.')],
+  ['anna', L('படகு இல்லடா, ஒரே ரோடு. சண்டை போட்டா ரெண்டு பேருக்கும் நஷ்டம்.', 'Padagu illada, ore road-u. Sandai pottaa rendu perukkum nashtam.', 'Not a boat, the same road. Fighting costs us both.')],
+  ['anna', L('சரி! நீ பைக்ல ஓட்டு, நான் ஆட்டோல ஓட்டுறேன்!', 'Seri! Nee bike-la ottu, naan auto-la otturen!', 'Done! You ride the bike, I will drive the auto!')],
+  ['hero', L('டீ காசு மட்டும் நீங்க குடுங்க அண்ணா!', 'Tea kaasu mattum neenga kudunga anna!', 'But you pay for the tea!')],
+  ['anna', L('அது மட்டும் முடியாதுடா!', 'Adhu mattum mudiyaadhu-da!', 'That, never!')]
 ];
 
 /* Invented shop names for the signboards */

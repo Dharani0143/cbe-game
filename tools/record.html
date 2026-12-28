@@ -15,7 +15,7 @@ article { border-bottom: 2px dotted #c9ae86; padding: 14px 0; } article b { disp
 <main id="list"></main>
 <script src="../js/data.js"></script><script src="../voice/list.js"></script><script src="../js/voice.js"></script>
 <script>
-const $ = q => document.querySelector(q), NAMES = { friend: 'Friend (behind)', rider: 'Rider', conductor: 'Bus conductor', auto: 'Auto driver', uncle: 'Wrong-side uncle', phone: 'Man on the phone', boys: 'Speed bike boys', dad: 'Father', police: 'Police', shopkeeper: 'Tea shop owner', office: 'Office worker', mother: "Bride's mother", child: 'Birthday child', coach: 'Cricket coach', grandpa: 'Grandfather', student: 'Hostel student', groom: 'Groom' };
+const $ = q => document.querySelector(q), NAMES = { hero: 'Hero (TRAPIDO rider)', anna: 'Auto anna', anna2: 'Second auto driver', student: 'College boy', akka: 'Shopping akka', paati: 'Paati', talker: 'Phone sir', maama: 'Maama', machi: 'Night shift guy', conductor: 'Bus conductor', auto: 'Share auto driver', uncle: 'Wrong-side uncle', phone: 'Man on the phone', boys: 'Speed bike boys', police: 'Police' };
 let files = { ...VOICE_FILES }, ac = null, mic = null, take = null, playing = null; const own = id => files[id] && files[id][0].startsWith('own/'), msg = t => { $('#msg').textContent = t; };
 $('#who').innerHTML = '<option value="">Everyone</option>' + [...new Set(Voice.book.map(e => e.who))].map(w => `<option value="${w}">${NAMES[w]}</option>`).join('');
 function count() { const n = Voice.book.filter(e => own(e.id)).length; $('#bar i').style.width = n / Voice.book.length * 100 + '%'; return n; }
