@@ -19,15 +19,15 @@ const UI = (() => {
   const load = t => screen('load', `<div><b>${esc(t)}</b></div>`);
   /* loading: our picture, the Coimbatore Local board and a count from 0 to 100, then straight to the story.
      Browsers play nothing before a tap, so a tap any time while loading turns sound on; without one, we ask at 100 */
-  const heading = () => `<header><h1>${LOGO}TRAPIDO</h1></header>`;
+  const heading = () => `<header><h1>${LOGO}<span data-t="TRAPIDO">TRAPIDO</span></h1><p class="tag">Coimbatore’s bike taxi comedy</p></header>`;
   function loaded(done) {
     const s = $('#splash'); if (!s || !s.addEventListener) return done();
-    const num = s.querySelector('.num'), bar = s.querySelector('.loader i'), bike = s.querySelector('.loader svg'), hint = s.querySelector('p'); s.querySelector('h1').innerHTML = LOGO + 'TRAPIDO';
+    const num = s.querySelector('.num'), bar = s.querySelector('.loader i'), bike = s.querySelector('.loader svg'), hint = s.querySelector('p'); s.querySelector('h1').innerHTML = LOGO + '<span data-t="TRAPIDO">TRAPIDO</span>';
     let tapped = false, full = false, over = false; const t0 = performance.now();
     const go = () => { if (over) return; over = true; removeEventListener('keydown', tap); setTimeout(() => { s.remove(); done(); }, 200); };
     const tap = () => { Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); tapped = true; if (full) go(); else hint.textContent = '🔊 Sound is on'; };
     s.addEventListener('pointerdown', tap); addEventListener('keydown', tap);
-    const id = setInterval(() => { const n = Math.min(100, Math.floor((performance.now() - t0) / 40)); num.textContent = n + '%'; bar.style.width = n + '%'; bike.style.left = `calc(${n}% - ${n * .9}px)`; if (n < 100) return; clearInterval(id); full = true; if (tapped) go(); else { hint.textContent = '🔊 Tap to watch the story'; hint.className = 'ask'; } }, 40);
+    const id = setInterval(() => { const n = Math.min(100, Math.floor((performance.now() - t0) / 40)); num.innerHTML = '<b>' + n + '</b>%'; bar.style.width = n + '%'; bike.style.left = `calc(${n}% - ${n * .9}px)`; if (n < 100) return; clearInterval(id); full = true; if (tapped) go(); else { hint.textContent = '🔊 Tap to watch the story'; hint.className = 'ask'; } }, 40);
   }
   /* the opening story: a card on top, a bar for the minute, and Skip */
   function story(skip) {
@@ -45,7 +45,7 @@ const UI = (() => {
   /* the Start page: the same picture, one big Start, and the rest kept small */
   function start(on, best) {
     const ta = script === 'ta';
-    screen('title', `<img class="bg" alt="" src="img/title.jpg"><div class="side">${heading()}<div class="menu"><button class="big play">▶ Start</button>
+    screen('title', `<img class="bg" alt="" src="img/title.jpg"><div class="side">${heading()}<div class="menu"><button class="big play"><i>▶</i> START RIDE</button>
       <nav><button class="learn">Practice</button><button class="how">How to play</button><button class="again">Story</button><button class="shop">Garage</button><button class="cred">Credits</button></nav>
       <nav class="set"><button data-s="ta" aria-pressed="${ta}">Lines: Tamil script</button><button data-s="tl" aria-pressed="${!ta}">Lines: English letters</button><button class="snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('link')}${best ? `<span>Best: ${best} of 6 rides</span>` : ''}</nav>
       <small>This is only a game. Ride safely and wear a helmet.</small></div></div>`,
