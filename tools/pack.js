@@ -2,7 +2,7 @@
    Copies only what players need into  publish/  (no plan, tools, tests or recording page). */
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), out = path.join(root, 'publish');
 const voices = Object.values(require('./voicelist.js').build().files).map(f => 'voice/' + f[0]), all = d => fs.readdirSync(path.join(root, d)).map(f => d + '/' + f).filter(f => fs.statSync(path.join(root, f)).isFile());
-const files = ['index.html', ...['css', 'fonts', 'js', 'lib'].flatMap(all), 'voice/list.js', ...voices];
+const files = ['index.html', ...['css', 'fonts', 'js', 'lib', ...(fs.existsSync(path.join(root, 'img')) ? ['img'] : [])].flatMap(all), 'voice/list.js', ...voices];
 fs.rmSync(out, { recursive: true, force: true }); let size = 0;
 for (const f of files) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, f), to); size += fs.statSync(to).size; }
 /* web servers care about capital letters, Windows does not: check every file the page asks for */

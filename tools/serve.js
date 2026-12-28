@@ -3,7 +3,7 @@
    --no-open   only start the server */
 const http = require('http'), fs = require('fs'), path = require('path'), voices = require('./voicelist.js');
 const root = path.resolve(__dirname, '..'), open = !process.argv.includes('--no-open'), page = process.argv.includes('--record') ? '/tools/record.html' : ''; let port = +process.env.PORT || 5173;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
 
 /* Recordings: only this game's own page on this computer may save or remove one, and only for a line the game knows. */
 function recording(q, r, id) {

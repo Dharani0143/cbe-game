@@ -157,29 +157,27 @@ b { font-weight: 700; }
 @media (orientation: portrait) { .bub.side::after { display: none; } }
 
 /* ---------- TRAPIDO: loading road, green highway boards, story and the stand meter ---------- */
+/* loading and Start screens: one picture fills the screen; everything else sits over its calm left third */
 #splash { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #241a52; color: #fff; font-family: "Baloo Thambi 2", "Nirmala UI", sans-serif; cursor: pointer; }
-#splash .art { position: absolute; left: 0; right: 0; top: 0; bottom: 30%; } #splash .art svg { width: 100%; height: 100%; }
-#splash header, #title header { position: absolute; top: 3%; left: 0; right: 0; text-align: center; color: #fff; }
-#splash h1, #title h1 { margin: 0; font-size: clamp(46px, min(11vw, 15vh), 130px); line-height: 1; font-weight: 800; letter-spacing: .06em; text-shadow: 0 6px 0 #14101f; }
-#splash .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: #1b1928; border-top: 5px solid #35e0b0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.4vh; }
-#splash .boards { display: flex; align-items: center; justify-content: center; gap: 3vw; }
-.gb { background: #0a6b3b; color: #fff; border: 3px solid #fff; border-radius: 10px; outline: 4px solid #0a6b3b; text-align: center; padding: 3px 12px; line-height: 1.2; }
-.gb b { display: block; font-size: clamp(13px, 1.8vw, 18px); } .gb span { display: block; } .gb em { font-style: normal; font-size: 12px; }
-.gb.main b { font-size: clamp(20px, 3.6vw, 36px); } .gb.main span { font-size: clamp(14px, 2vw, 22px); }
-#splash .loader { position: relative; width: min(720px, 86%); height: 12px; border-radius: 9px; background: #000; border: 2px solid #fff; margin-top: 4vh; }
+#title { padding: 0; overflow: hidden; background: #241a52; color: #fff; }
+img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+#splash .side, #title .side { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; min-width: 320px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2.4vh; padding: 16px 3vw; background: linear-gradient(90deg, #14101fe6 60%, #14101f00); text-align: center; overflow: auto; }
+#splash h1, #title h1 { margin: 0; font-size: clamp(40px, min(6.4vw, 14vh), 100px); line-height: 1; font-weight: 800; letter-spacing: .04em; text-shadow: 0 5px 0 #14101f; }
+.gb { background: #0a6b3b; color: #fff; border: 3px solid #fff; border-radius: 10px; outline: 4px solid #0a6b3b; text-align: center; padding: 6px 18px; line-height: 1.25; }
+.gb b { display: block; font-size: clamp(20px, 2.6vw, 34px); } .gb span { display: block; font-size: clamp(14px, 1.6vw, 20px); }
+#splash .loader { position: relative; width: 86%; height: 12px; border-radius: 9px; background: #000; border: 2px solid #fff; margin-top: 44px; flex: none; }
 #splash .loader i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 9px; background: #35e0b0; }
 #splash .loader svg { position: absolute; bottom: 7px; left: 0; width: 60px; height: 44px; }
 #splash .num { font-size: 22px; font-weight: 800; line-height: 1; }
-#splash p { margin: 0; font-size: 14px; opacity: .85; } #splash p.ask { opacity: 1; font-size: clamp(18px, 3vw, 26px); font-weight: 800; color: #ffd21f; animation: ask 1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .4; } }
-#title { padding: 0; overflow: hidden; background: #241a52; }
-#title > svg { position: absolute; left: 0; top: 0; width: 100%; height: 72%; }
-#title .menu { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: #1b1928; border-top: 5px solid #35e0b0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; color: #fff; overflow: auto; }
-#title .big { font-size: clamp(22px, 3vw, 34px); padding: 4px 56px; background: #35e0b0; color: #14101f; border: 3px solid #fff; border-radius: 12px; box-shadow: none; }
-#title nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 0 8px; }
+#splash p { margin: 0; font-size: 14px; opacity: .85; } #splash p.ask { opacity: 1; font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; color: #ffd21f; animation: ask 1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .4; } }
+#title .menu { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+#title .big { font-size: clamp(24px, 3vw, 36px); padding: 4px 56px; background: #35e0b0; color: #14101f; border: 3px solid #fff; border-radius: 12px; box-shadow: none; }
+#title nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; }
 #title nav button { font: inherit; font-size: 15px; background: #ffffff1a; color: #fff; border: 1px solid #fff5; border-radius: 8px; padding: 2px 12px; cursor: pointer; }
 #title nav.set button, #title nav.set span, #title small { font-size: 12px; opacity: .85; } #title nav button[aria-pressed="true"] { background: #fff; color: #14101f; }
+/* phones held upright: title above, buttons below, the picture's middle stays open */
+@media (orientation: portrait) { #splash .side, #title .side { width: 100%; min-width: 0; justify-content: flex-end; background: linear-gradient(#14101fcc, #14101f00 24%, #14101f00 45%, #14101fee 72%); } #splash header, #title header { position: absolute; top: 4%; left: 0; right: 0; } }
 .logo { width: .9em; height: .9em; vertical-align: -.1em; margin-right: .18em; }
-#start h1 .logo { display: inline-block; } #start h1 .logo + span { display: inline-block; margin-left: 0; vertical-align: bottom; }
 #story { grid-template-rows: auto auto 1fr auto; justify-items: center; align-content: stretch; background: linear-gradient(#1c1210aa, #1c121000 22%); color: var(--cream); }
 #story .chap { grid-row: 1; margin: 0; font-size: clamp(18px, 3vw, 28px); font-weight: 800; color: var(--yellow); text-shadow: 0 2px 6px #000; text-align: center; }
 #story .sbar { grid-row: 2; width: min(420px, 80vw); height: 6px; background: #fff4; border-radius: 4px; margin-top: 6px; } #story .sbar i { display: block; height: 100%; width: 0; background: #35e0b0; border-radius: 4px; }
@@ -188,7 +186,7 @@ b { font-weight: 700; }
 #spy { position: fixed; left: 50%; top: 110px; transform: translateX(-50%); width: min(300px, 70vw); background: #1c1210d9; color: #fff5dd; border-radius: 14px; padding: 8px 12px; text-align: center; z-index: 6; }
 #spy[hidden] { display: none; } #spy .meter { height: 10px; background: #fff3; border-radius: 6px; margin: 5px 0 7px; overflow: hidden; } #spy .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35e0b0, #ffd21f, #ff4a2e); }
 #spy button { font: inherit; font-weight: 800; font-size: 18px; border: 0; border-radius: 10px; padding: 4px 18px; background: #ffd21f; color: #1c1210; cursor: pointer; } #spy button:disabled { opacity: .4; } #spy kbd { margin-left: 8px; font-size: 12px; }
-@media (max-height: 520px) { .gb em, #splash .gb:not(.main), #title small { display: none; } #splash .loader { margin-top: 2vh; } #spy { top: 84px; } }
+@media (max-height: 520px) { #title small { display: none; } #splash .loader { margin-top: 40px; } #spy { top: 84px; } }
 /* a calmer, more photographic picture: less candy colour, a little more contrast */
 #view { filter: saturate(.84) contrast(1.08) brightness(.98); }
 #splash { cursor: pointer; } #splash p.ask { font-size: clamp(17px, 3vw, 24px); color: #ffd21f; animation: ask 1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .45; } }
