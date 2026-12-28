@@ -10,14 +10,16 @@ const City = (() => {
   const pickR = a => a[Math.floor(rnd() * a.length)], range = (a, b) => a + rnd() * (b - a);
 
   /* ---------- road map ---------- */
+  /* Junctions, x east and z south from the Gandhipuram roundana (one unit is about 3 real metres).
+     Cross Cut, Nanjappa, Sathy, 100 Feet, Bharathiar and Avinashi Roads are placed from OpenStreetMap; change a street here. */
   const P = {
-    G: [0, 0], N1: [20, 180], U: [60, 420], CC1: [-170, -40], CC2: [-340, -80], CC3: [-480, -120],
-    H1: [-10, -150], H2: [-200, -190], H3: [-370, -230], H4: [-480, -250], B1: [200, -20], B2: [380, 30],
-    A1: [240, 375], AS: [430, 330], F0: [110, 428], F1: [190, 425, 8], F2: [340, 385, 8], F3: [405, 360],
+    G: [0, 0], N1: [-33, 198], U: [-61, 511], CC1: [-119, -6], CC2: [-239, -2], CC3: [-354, 5],
+    H1: [83, -136], H2: [-119, -99], H3: [-239, -77], H4: [-305, -70], B1: [200, 22], B2: [390, 75],
+    A1: [140, 452], AS: [424, 262], F0: [-6, 524], F1: [110, 516, 8], F2: [292, 420, 8], F3: [390, 328],
     D1: [-420, 120], D2: [-420, 250], D3: [-420, 380], M1: [-260, 90], M2: [-260, 240], M3: [-260, 380],
     W1: [-560, 140], W2: [-560, 260], W3: [-560, 380]
   };
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P['R' + i] = [260 - 150 * Math.cos(a), 560 - 80 * Math.sin(a)]; }
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P['R' + i] = [300 - 150 * Math.cos(a), 620 - 80 * Math.sin(a)]; }
   const nodes = {};
   for (const k in P) nodes[k] = { id: k, x: P[k][0] * SCALE, z: P[k][1] * SCALE, y: P[k][2] || 0, out: [], hw: 0 };
 
@@ -470,7 +472,7 @@ const City = (() => {
   }
   function buildBlocks() {
     const at3 = (id, t, side, off, r) => { const e = byId[id], c = at(e, e.len * t); reserved.push({ x: c.x + c.dz * side * (e.hw + off), z: c.z - c.dx * side * (e.hw + off), r }); };
-    at3('G-N1', .24, 1, 22, 27); at3('G-N1', .06, 1, 16, 17); at3('G-N1', .12, 1, 16, 17); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 260 * SCALE, z: 560 * SCALE, r: 60 }); cornerBlock();
+    at3('G-N1', .24, 1, 22, 27); at3('G-N1', .06, 1, 16, 17); at3('G-N1', .12, 1, 16, 17); at3('R2-R3', .5, 1, 18, 15); reserved.push({ x: 300 * SCALE, z: 620 * SCALE, r: 60 }); cornerBlock();
     for (const e of edges) {
       if (e.style === 'fly') continue;
       for (const side of [1, -1]) {
@@ -558,7 +560,7 @@ const City = (() => {
       for (const q of [.62, .95, 2.2, 2.5, 3.75]) { const [X, Z] = out(q, plaza.r + .95), r = -q + Math.PI / 2, ux = -Math.sin(q), uz = Math.cos(q); if (roadGap(X, Z) < .8) continue; for (const [h, col1] of [[1.08, '#c9a227'], [.82, '#2f6b47'], [.42, '#c9a227']]) k.add(BOX, col1, X, h, Z, 0, r, 0, 1.7, .16, .04); for (const s of [.8, -.8]) { k.add(BOX, '#c9a227', X + ux * s, .6, Z + uz * s, 0, r, 0, .06, 1.2, .06); k.add(BOX, '#8a8d92', X + ux * s, .04, Z + uz * s, 0, r, 0, .07, .06, .6); } M.wall(X - Math.cos(q) * .04, Z - Math.sin(q) * .04, -Math.cos(q), -Math.sin(q), .8, .5, .74, [.47, .72, .5, .74], WHITE); }
       const o = k.mesh(MAT.paint); o.castShadow = o.receiveShadow = true; group.add(o); }
     /* Race Course garden and fountain */
-    { const x = 260 * SCALE, z = 560 * SCALE, K = mesher(x, z, 'kit'), g = new THREE.CircleGeometry(1, 48); g.rotateX(-Math.PI / 2); g.scale(150 * SCALE - 11, 1, 80 * SCALE - 11); g.translate(x, 0, z);
+    { const x = 300 * SCALE, z = 620 * SCALE, K = mesher(x, z, 'kit'), g = new THREE.CircleGeometry(1, 48); g.rotateX(-Math.PI / 2); g.scale(150 * SCALE - 11, 1, 80 * SCALE - 11); g.translate(x, 0, z);
       addFlat(g, new THREE.MeshLambertMaterial({ color: '#7d8f55', map: (() => { const t = mats.ground.map.clone(); t.repeat.set(26, 14); t.needsUpdate = true; return t; })(), depthWrite: false }), -14); const path = new THREE.RingGeometry(.86, .9, 60); path.rotateX(-Math.PI / 2); path.scale(150 * SCALE, 1, 80 * SCALE); path.translate(x, 0, z); addFlat(path, new THREE.MeshLambertMaterial({ color: '#c98a62', depthWrite: false }), -13);
       K.add(CYL, '#d9d0bf', x, .4, z, 0, 0, 0, 9, .8, 9); K.add(CYL, '#4fa6c4', x, .82, z, 0, 0, 0, 8.3, .05, 8.3); K.add(CYL, '#d9d0bf', x, 1.6, z, 0, 0, 0, .7, 2.6, .7); K.add(CYL, '#d9d0bf', x, 2.9, z, 0, 0, 0, 2.6, .3, 2.6);
       const N = 420, p = new Float32Array(N * 3), v = []; for (let i = 0; i < N; i++) v.push({ a: rnd() * 6.3, k: range(1.5, 3.4), t: rnd() * 1.8, h: range(6, 9) }); const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.BufferAttribute(p, 3)); fountain = new THREE.Points(f, new THREE.PointsMaterial({ color: '#eaf8ff', size: .22, transparent: true, opacity: .85 })); fountain.position.set(x, 3, z); fountain.userData.v = v; fountain.frustumCulled = false; group.add(fountain);

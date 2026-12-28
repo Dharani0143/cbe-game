@@ -30,7 +30,7 @@ const ORDERS = [
            ['hero', L('பாட்டி, புடிச்சுக்கோங்க. பல்லு விழுந்தா நான் பொறுப்பு இல்ல!', 'Paati, pudichukkonga. Pallu vizhundhaa naan poruppu illa!', 'Hold tight, granny. I am not responsible for your teeth!')]],
     end: [['cust', L('சூப்பர் ரைடு டா! ரிட்டர்ன்ல வீலிங் பண்ணு!', 'Super ride da! Return-la wheeling pannu!', 'Super ride! Do a wheelie on the way back!')],
           ['hero', L('பாட்டி, உங்களுக்கு ஆட்டோ தான் சேஃப்டி!', 'Paati, ungalukku auto thaan safety!', 'Granny, an auto is safer for you!')]] },
-  { name: 'Loud phone sir', who: 'talker', man: 'Phone sir', look: ['Office', {}], pay: 110, sky: 'sunset', traffic: 20, bad: [],
+  { name: 'Loud phone sir', who: 'talker', man: 'Phone sir', look: ['Office', {}], pay: 110, time: 130, sky: 'sunset', traffic: 20, bad: [],
     start: ['D2', 'D3', .9, -1], pick: ['D1', 'D2', .5, -1], drop: ['R0', 'R1', .15, -1], from: 'RS Puram auto stand', to: 'Race Course',
     note: 'He cannot stop talking loudly!',
     talk: [['cust', L('ஹலோ! ஆமா, பைக் டாக்ஸில தான் வரேன்! ரொம்ப ரகசியமா!', 'Hello! Aama, bike taxi-la thaan varen! Romba ragasiyama!', 'Hello! Yes, I am coming by bike taxi! Very secretly!')],

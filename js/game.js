@@ -129,7 +129,7 @@ const Game = (() => {
   function begin() { fresh(); deal(); camH = b.h; nextOrder(); }
   function person(who, p) { if (customer) scene.remove(customer); customer = makePerson({ ...PEOPLE[who[0]], ...who[1] }); customer.position.set(p.px, p.y, p.pz); customer.rotation.y = p.face; customer.traverse(m => { m.castShadow = false; }); scene.add(customer); }
   function nextOrder() {
-    const o = ORDERS[seq[run.i]], at = City.place(o.start); run.order = o; b.e = at.e; b.s = at.s; b.v = 0; Object.assign(run, { time: ORDER_TIME, has: false, caught: false, crash: 0, hold: 0, freeze: 0, said: {}, turn: null, spoke: null, bumped: 0 }); chat = null; state = 'order'; UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); makeRig(); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music('ride'); Sound.ring();
+    const o = ORDERS[seq[run.i]], at = City.place(o.start); run.order = o; b.e = at.e; b.s = at.s; b.v = 0; Object.assign(run, { time: o.time || ORDER_TIME, has: false, caught: false, crash: 0, hold: 0, freeze: 0, said: {}, turn: null, spoke: null, bumped: 0 }); chat = null; state = 'order'; UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); makeRig(); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music('ride'); Sound.ring();
     setTarget(City.place(o.pick), '#2fd06f'); person(o.look, zone); Drama.setStand(o);
     City.showClosed(); faceRoute(); snap(); UI.order(o, run.i, () => { Sound.start(); Traffic.reset(o); Traffic.night(!!City.sky.lamp); state = 'ride'; UI.screen(); UI.ride(true); tNext = 0; plan(1); });
   }
