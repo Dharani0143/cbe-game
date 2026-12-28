@@ -180,16 +180,16 @@ const LINES = {
 
 /* The opening story, about a minute: [who speaks, the card shown on screen, the line, seconds, camera shot] */
 const STORY = [
-  ['anna', 'காலை 6 மணி · ஆட்டோ ஸ்டாண்ட்', L('காலையில இருந்து உக்காந்திருக்கேன், ஒரு சவாரி கூட இல்ல.', 'Kaalaiyila irundhu ukkaandhirukken, oru savaari kooda illa.', 'Waiting since morning, not one ride.'), 6, 'wide'],
-  ['anna', 'இன்றைய வருமானம் ₹0 · டீசல் செலவு ₹300', L('டீசல் விலை ஏறுது, மீட்டர் ஓட மாட்டேங்குது!', 'Diesel vilai erudhu, meter oda maattengudhu!', 'Diesel goes up, the meter does not move!'), 6, 'anna'],
-  ['anna', 'ஆட்டோ லோன் · பசங்க ஸ்கூல் ஃபீஸ்', L('லோன் கட்டணும், பசங்க ஃபீஸ் கட்டணும். எங்க போவேன் நானு?', 'Loan kattanum, pasanga fees kattanum. Enga poven naanu?', 'The loan, the school fees. Where do I go?'), 7, 'auto'],
-  ['anna', 'ஸ்டாண்ட்ல காத்திருப்பு · 9 மணி நேரம்', L('முன்னாடி டீ குடிக்க நேரம் இருக்காது. இப்போ டீ மட்டும் தான் இருக்கு.', 'Munnaadi tea kudikka neram irukkaadhu. Ippo tea mattum thaan irukku.', 'Once there was no time for tea. Now there is only tea.'), 7, 'anna'],
-  ['hero', 'அதே ஊர்ல, இன்னொருத்தன்…', L('டிகிரி முடிச்சு ரெண்டு வருஷம். இன்னும் வேலை இல்ல.', 'Degree mudichu rendu varusham. Innum velai illa.', 'Two years after my degree, still no job.'), 6, 'hero'],
-  ['hero', 'வீட்டு வாடகை ₹6,000 · பைக் EMI ₹2,850', L('EMI மட்டும் மாசம் தவறாம என்னை தேடி வருது!', 'EMI mattum maasam thavaraama ennai thedi varudhu!', 'Only the EMI comes looking for me, every month!'), 6, 'bike'],
-  ['hero', 'அம்மா மருந்து · தங்கச்சி ஃபீஸ்', L('வேற வழி இல்ல. பைக் டாக்ஸி ஓட்டித்தான் ஆகணும்.', 'Vera vazhi illa. Bike taxi ottithaan aaganum.', 'No other way. I have to ride a bike taxi.'), 6, 'hero'],
-  ['hero', 'ஒரே ஒரு பிரச்சனை…', L('ஆனா ஆட்டோ அண்ணாங்க பாத்தா, என் முதுகு டோலக் ஆகிடும்!', 'Aana auto anna-nga paathaa, en mudhugu dolak aagidum!', 'But if the auto brothers see me, my back becomes a drum!'), 6, 'bike'],
-  ['anna', 'ரெண்டு பேருக்கும் கஷ்டம் · யாரும் வில்லன் இல்ல', L('பைக் டாக்ஸி மட்டும் கண்ல பட்டா… விடவே மாட்டேன்!', 'Bike taxi mattum kanla patta… vidave maatten!', 'If I spot a bike taxi, I will not let it go!'), 6, 'wide'],
-  ['hero', 'TRAPIDO · முதல் ரைடு வருது', L('ரைடு வந்துருச்சு. கடவுளே, காப்பாத்து!', 'Ride vandhuruchu. Kadavule, kaappaathu!', 'A ride has come. God, save me!'), 5, 'hero']
+  ['anna', '6 a.m. · The auto stand', L('காலையில இருந்து உக்காந்திருக்கேன், ஒரு சவாரி கூட இல்ல.', 'Kaalaiyila irundhu ukkaandhirukken, oru savaari kooda illa.', 'Waiting since morning, not one ride.'), 6, 'wide'],
+  ['anna', 'Earned today: ₹0 · Diesel: ₹300', L('டீசல் விலை ஏறுது, மீட்டர் ஓட மாட்டேங்குது!', 'Diesel vilai erudhu, meter oda maattengudhu!', 'Diesel goes up, the meter does not move!'), 6, 'anna'],
+  ['anna', 'Auto loan · School fees', L('லோன் கட்டணும், பசங்க ஃபீஸ் கட்டணும். எங்க போவேன் நானு?', 'Loan kattanum, pasanga fees kattanum. Enga poven naanu?', 'The loan, the school fees. Where do I go?'), 7, 'auto'],
+  ['anna', 'Waiting at the stand: 9 hours', L('முன்னாடி டீ குடிக்க நேரம் இருக்காது. இப்போ டீ மட்டும் தான் இருக்கு.', 'Munnaadi tea kudikka neram irukkaadhu. Ippo tea mattum thaan irukku.', 'Once there was no time for tea. Now there is only tea.'), 7, 'anna'],
+  ['hero', 'Same city, another man…', L('டிகிரி முடிச்சு ரெண்டு வருஷம். இன்னும் வேலை இல்ல.', 'Degree mudichu rendu varusham. Innum velai illa.', 'Two years after my degree, still no job.'), 6, 'hero'],
+  ['hero', 'Room rent ₹6,000 · Bike EMI ₹2,850', L('EMI மட்டும் மாசம் தவறாம என்னை தேடி வருது!', 'EMI mattum maasam thavaraama ennai thedi varudhu!', 'Only the EMI comes looking for me, every month!'), 6, 'bike'],
+  ['hero', 'Mum\'s medicine · Sister\'s fees', L('வேற வழி இல்ல. பைக் டாக்ஸி ஓட்டித்தான் ஆகணும்.', 'Vera vazhi illa. Bike taxi ottithaan aaganum.', 'No other way. I have to ride a bike taxi.'), 6, 'hero'],
+  ['hero', 'Just one problem…', L('ஆனா ஆட்டோ அண்ணாங்க பாத்தா, என் முதுகு டோலக் ஆகிடும்!', 'Aana auto anna-nga paathaa, en mudhugu dolak aagidum!', 'But if the auto brothers see me, my back becomes a drum!'), 6, 'bike'],
+  ['anna', 'Both are struggling. Nobody is the villain', L('பைக் டாக்ஸி மட்டும் கண்ல பட்டா… விடவே மாட்டேன்!', 'Bike taxi mattum kanla patta… vidave maatten!', 'If I spot a bike taxi, I will not let it go!'), 6, 'wide'],
+  ['hero', 'TRAPIDO · The first ride is here', L('ரைடு வந்துருச்சு. கடவுளே, காப்பாத்து!', 'Ride vandhuruchu. Kadavule, kaappaathu!', 'A ride has come. God, save me!'), 5, 'hero']
 ];
 
 /* The stand, the pickup and the chase */

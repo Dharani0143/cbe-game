@@ -17,16 +17,21 @@ const UI = (() => {
   /* TRAPIDO's own mark: a violet tile with a T made of handlebars */
   const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#5b2bd1"/><path d="M13 21h38M32 21v30" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="13" cy="21" r="6" fill="#35e0b0"/><circle cx="51" cy="21" r="6" fill="#35e0b0"/></svg>';
   const load = t => screen('load', `<div><b>${esc(t)}</b></div>`);
-  /* the loading board stays for a short set time, then the title picture */
-  const loaded = () => { const s = $('#splash'); if (s) s.remove(); };
-  /* the title: our picture and one Start button. The tap also lets the browser play sound for the story */
-  function poster(go) {
-    const tall = innerWidth < innerHeight;
-    screen('poster', `${POSTER.svg(tall ? 'xMidYMax meet' : 'xMidYMax slice')}<header><h1>${LOGO}TRAPIDO</h1><p>கோயம்புத்தூர் லோக்கல் · பைக் டாக்ஸி காமெடி</p></header><button class="big">▶ ஸ்டார்ட் · Start</button>`, { '.big': () => { Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); setTimeout(go, 200); } });
+  /* loading: our picture, the Coimbatore Local board and a count from 0 to 100, then straight to the story.
+     Browsers play nothing before a tap, so a tap any time while loading turns sound on; without one, we ask at 100 */
+  const heading = () => `<header><h1>${LOGO}TRAPIDO</h1></header>`;
+  function loaded(done) {
+    const s = $('#splash'); if (!s || !s.addEventListener) return done();
+    const art = s.querySelector('.art'), num = s.querySelector('.num'), bar = s.querySelector('.loader i'), bike = s.querySelector('.loader svg'), hint = s.querySelector('p'); art.innerHTML = POSTER.svg(); s.querySelector('h1').innerHTML = LOGO + 'TRAPIDO';
+    let tapped = false, full = false, over = false; const t0 = performance.now();
+    const go = () => { if (over) return; over = true; removeEventListener('keydown', tap); setTimeout(() => { s.remove(); done(); }, 200); };
+    const tap = () => { Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); tapped = true; if (full) go(); else hint.textContent = '🔊 Sound is on'; };
+    s.addEventListener('pointerdown', tap); addEventListener('keydown', tap);
+    const id = setInterval(() => { const n = Math.min(100, Math.floor((performance.now() - t0) / 40)); num.textContent = n + '%'; bar.style.width = n + '%'; bike.style.left = `calc(${n}% - ${n * .9}px)`; if (n < 100) return; clearInterval(id); full = true; if (tapped) go(); else { hint.textContent = '🔊 Tap to watch the story'; hint.className = 'ask'; } }, 40);
   }
   /* the opening story: a card on top, a bar for the minute, and Skip */
   function story(skip) {
-    const s = screen('story', `<p class="chap"></p><div class="sbar"><i></i></div><p class="tapme">${Sound.live ? '' : '🔊 சத்தத்துக்கு ஸ்கிரீன தொடுங்க · Tap for sound'}</p><button class="big skip">Skip ⏭</button>`, { '.skip': () => { Sound.start(); skip(); } });
+    const s = screen('story', `<p class="chap"></p><div class="sbar"><i></i></div><p class="tapme">${Sound.live ? '' : '🔊 Tap for sound'}</p><button class="big skip">Skip ⏭</button>`, { '.skip': () => { Sound.start(); skip(); } });
     s.addEventListener('pointerdown', () => { Sound.start(); const t = s.querySelector('.tapme'); if (t) t.textContent = ''; });
   }
   const storyCard = t => { const e = $('#story .chap'); if (e) e.textContent = t; };
@@ -35,24 +40,18 @@ const UI = (() => {
   let spied = '';
   function spy(d) {
     const e = $('#spy'), key = d ? Math.round(d.seen * 40) + '' + d.busy + d.acted : ''; if (key === spied) return; spied = key; e.hidden = !d; if (!d) return;
-    e.querySelector('i').style.width = d.seen * 100 + '%'; e.querySelector('span').textContent = d.seen >= 1 ? 'மாட்டிக்கிட்டோம்! Spotted!' : d.busy ? 'டீ, பேப்பர்ல பிஸி. போ! · Busy, go in' : 'பாக்கறாங்க! மெதுவா · They are looking'; e.querySelector('button').disabled = d.acted || d.seen >= 1;
+    e.querySelector('i').style.width = d.seen * 100 + '%'; e.querySelector('span').textContent = d.seen >= 1 ? 'Spotted!' : d.busy ? 'Busy with tea. Go in!' : 'They are looking. Slow!'; e.querySelector('button').disabled = d.acted || d.seen >= 1;
   }
+  /* the Start page: the same picture, one big Start, and the rest kept small */
   function start(on, best) {
-    const ta = script === 'ta', bits = (n, c) => Array.from({ length: n }, (_, i) => `<i class="${c}" style="--i:${i};--x:${(i * 61.8 + 7) % 100}%;--y:${(i * 37 + 5) % 34}%"></i>`).join('');
-    const s = screen('start', `<div class="lights" aria-hidden="true">${bits(26, 'bulb')}</div><div class="fx" aria-hidden="true">${bits(5, 'boom')}${bits(22, 'bit')}</div>
-      <nav><button class="how">How to play</button><button class="again">Story</button><button class="shop">Garage</button><button class="cred">Credits</button></nav>
-      <div class="side"><p class="kicker">${ta ? 'கோயம்புத்தூர் லோக்கல் · பைக் டாக்ஸி காமெடி' : 'Coimbatore Local · a bike taxi comedy'}</p>
-      <h1>${LOGO}<span>TRAPIDO</span></h1>
-      <h2>One rider. Six rides. A lot of angry autos.</h2>
-      <div class="btns"><button class="big play">${ta ? 'தொடங்கு!' : 'Thodangu!'}<small>Start</small></button><button class="sec learn">Practice</button></div>
-      <div class="foot"><div class="seg" role="group" aria-label="Speech script"><button data-s="ta" aria-pressed="${ta}">தமிழ்</button><button data-s="tl" aria-pressed="${!ta}">Tamil in English</button></div><button class="link snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('link')}${best ? `<span>Best: <b>${best} of 6 rides</b></span>` : ''}</div>
-      <p class="safe">This is only a game. Ride safely and wear a helmet.</p></div>
-      <div class="ticket" aria-hidden="true"><small>${ta ? 'இன்றைய டார்கெட்' : 'Today'}</small><b>₹${TICKET}</b><span>${ta ? 'ஆறு சவாரி' : 'Six rides'}</span></div>
-      <div class="call" aria-hidden="true">${(ta ? ['டேய் நில்லுடா!', 'அண்ணா, சீக்கிரம்!', 'சித்தி பையன்!'] : ['Dei nilluda!', 'Anna, seekiram!', 'Sithi paiyan!']).map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}</div>
-      <ul class="chips"><li><b>6</b> rides</li><li><b>Auto</b> chases</li><li><b>Tamil</b> slang</li><li><b>Real</b> Kovai areas</li></ul>`,
-      { '.play': on.play, '.learn': on.learn, '.shop': on.shop, '.cred': on.credits, '.again': on.story, '.how': () => how(() => start(on, best)), '.snd': (e, b) => { b.textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); }, '.vce': flipVoice, '[data-s]': (e, b) => { script = b.dataset.s; save.set('script', script); start(on, best); } }); return s;
+    const ta = script === 'ta';
+    screen('title', `${POSTER.svg()}${heading()}<div class="menu"><button class="big play">▶ Start</button>
+      <nav><button class="learn">Practice</button><button class="how">How to play</button><button class="again">Story</button><button class="shop">Garage</button><button class="cred">Credits</button></nav>
+      <nav class="set"><button data-s="ta" aria-pressed="${ta}">Lines: Tamil script</button><button data-s="tl" aria-pressed="${!ta}">Lines: English letters</button><button class="snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('link')}${best ? `<span>Best: ${best} of 6 rides</span>` : ''}</nav>
+      <small>This is only a game. Ride safely and wear a helmet.</small></div>`,
+      { '.play': on.play, '.learn': on.learn, '.shop': on.shop, '.cred': on.credits, '.again': on.story, '.how': () => how(() => start(on, best)), '.snd': (e, b) => { b.textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); }, '.vce': flipVoice, '[data-s]': (e, b) => { script = b.dataset.s; save.set('script', script); start(on, best); } });
   }
-  const how = back => screen('how', `<div class="card"><header><h2>How to play</h2><p>Six rides. Do not let the auto drivers catch you.</p></header><div class="in"><div class="rows"><div><span>Each ride</span><b>Pick up and drop in 2:00</b></div><div><span>At the auto stand</span><b>Slow is safe. Fast, horn or waiting is noticed</b></div><div><span>Act (நடி)</span><b>${isTouch ? 'Tap the button' : 'E or click'}, once a ride</b></div><div><span>Chase</span><b>Keep riding for 15 seconds. Do not stop</b></div><div><span>Steer</span><b>${isTouch ? 'Slide left thumb' : 'A D or arrow keys'}</b></div><div><span>Brake</span><b>${isTouch ? 'Hold the red button' : 'S or down arrow'}</b></div></div><div class="btns"><button class="big">Got it</button></div></div></div>`, { '.big': back }, 'dim');
+  const how = back => screen('how', `<div class="card"><header><h2>How to play</h2><p>Six rides. Do not let the auto drivers catch you.</p></header><div class="in"><div class="rows"><div><span>Each ride</span><b>Pick up and drop in 2:00</b></div><div><span>At the auto stand</span><b>Slow is safe. Fast, horn or waiting is noticed</b></div><div><span>Act</span><b>${isTouch ? 'Tap the button' : 'E or click'}, once a ride</b></div><div><span>Chase</span><b>Keep riding for 15 seconds. Do not stop</b></div><div><span>Steer</span><b>${isTouch ? 'Slide left thumb' : 'A D or arrow keys'}</b></div><div><span>Brake</span><b>${isTouch ? 'Hold the red button' : 'S or down arrow'}</b></div></div><div class="btns"><button class="big">Got it</button></div></div></div>`, { '.big': back }, 'dim');
   const credits = back => screen('credits', `<div class="card"><header><h2>Credits</h2></header><div class="in"><ul><li>Road layout based on map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Distances are shortened for the game.</li><li>3D engine: Three.js r128, MIT licence.</li><li>Font: Baloo Thambi 2 by EkType, SIL Open Font License.</li><li>The cartoon voices are sounds made in code. A recorded line replaces them.</li><li>Bike, people, vehicles, buildings, sounds and music were made for this game.</li><li>All shop names, the hotel and the people are invented.</li></ul><div class="btns"><button class="big">Back</button></div></div></div>`, { '.big': back }, 'dim');
   const garage = (items, tips, on) => screen('garage', `<div class="card"><header><h2>Garage</h2><p>Tips saved: <b>${rupee(tips)}</b>. Fast deliveries earn tips.</p></header><div class="in"><div class="items">${items.map(g => `<div><h3>${g.title}</h3><div class="opts">${g.list.map(i => `<button class="opt ${i.own ? '' : 'lock'}" data-g="${g.id}" data-i="${i.id}" aria-pressed="${i.on}">${i.color ? `<i style="background:${i.color}"></i>` : ''}<span>${i.name}${i.own ? '' : `<br>${rupee(i.cost)}`}</span></button>`).join('')}</div></div>`).join('')}</div><div class="btns"><button class="big">Done</button></div></div></div>`, { '.big': on.back, '.opt': (e, b) => on.pick(b.dataset.g, b.dataset.i) }, 'dim');
   const order = (o, i, go) => screen('order', `<div class="card"><header><p>${LOGO}TRAPIDO · Ride ${i + 1} of 6. New request!</p><h2>${esc(o.name)}</h2></header><div class="in"><div class="trip"><i></i><div><span>Pick up · ${esc(o.man)}</span><b>${esc(o.from)}</b></div><i class="to"></i><div><span>Drop</span><b>${esc(o.to)}</b></div></div>${say(o.talk[0][1])}<div class="pay"><b>${rupee(o.pay)}</b><span>${esc(o.note)}</span></div><div class="btns"><button class="big">Accept ride</button></div></div></div>`, { '.big': go }, 'dim');
@@ -61,7 +60,7 @@ const UI = (() => {
   const paused = on => screen('paused', `<div class="card"><header><h2>Paused</h2><p>The clock has stopped too.</p></header><div class="in"><div class="rows"><div><span>Steer</span><b>${isTouch ? 'Slide left thumb' : 'A D or arrow keys'}</b></div><div><span>Brake</span><b>${isTouch ? 'Hold the red button' : 'S or down arrow'}</b></div><div><span>Horn</span><b>${isTouch ? 'Tap horn' : 'H'}</b></div><div><span>Shout</span><b>${isTouch ? 'Tap a button' : '1, 2, 3'}</b></div></div><div class="btns"><button class="big">Carry on</button><button class="sec snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('sec')}<button class="sec home">Quit</button></div></div></div>`, { '.big': on.go, '.home': on.home, '.vce': flipVoice, '.snd': (e, b) => { b.textContent = 'Sound: ' + (Sound.toggle() ? 'on' : 'off'); } }, 'solid');
   const learn = (t, sub, skip) => screen('learn', `<div><b>${esc(t)}</b>${esc(sub)}<br><button class="sec">Skip practice</button></div>`, { button: skip });
   const talk = next => { const s = screen('talk', `<p>${isTouch ? 'Tap' : 'Click or press Enter'} to continue</p>`); s.addEventListener('click', next); return s; };
-  const ending = (r, on) => screen('ending', `<div><h2>${script === 'ta' ? 'ஒண்ணு சேர்ந்தாச்சு!' : 'Onnu sernthaachu!'}</h2><p>Bike and auto go to work together. You earned ${rupee(r.money)} today.</p><div class="btns"><button class="big share">Share</button><button class="sec again">Play again</button><button class="sec home">Home</button></div></div>`, { '.share': on.share, '.again': on.again, '.home': on.home });
+  const ending = (r, on) => screen('ending', `<div><h2>Friends at last!</h2><p>Bike and auto go to work together. You earned ${rupee(r.money)} today.</p><div class="btns"><button class="big share">Share</button><button class="sec again">Play again</button><button class="sec home">Home</button></div></div>`, { '.share': on.share, '.again': on.again, '.home': on.home });
   function share(cv, text, back) {
     const s = screen('share', `<div class="card"><header><h2>Share</h2></header><div class="in"><img alt="Your share card" src="${cv.toDataURL('image/jpeg', .88)}"><div class="btns"><button class="big">Share</button><button class="sec save">Save picture</button><button class="sec back">Back</button></div></div></div>`, {
       '.big': (e, b) => cv.toBlob(async bl => { const file = new File([bl], 'trapido.png', { type: 'image/png' }), d = { text, files: [file] }; try { if (navigator.canShare && navigator.canShare(d)) await navigator.share(d); else if (navigator.share && isTouch) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); b.textContent = 'Text copied'; } } catch (x) { if (x.name !== 'AbortError') b.textContent = 'Use Save picture'; } }),
@@ -132,5 +131,5 @@ const UI = (() => {
   const root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen; if (!goFull) $('#full').hidden = true; $('#full').addEventListener('click', () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const p = goFull.call(root); if (p && p.catch) p.catch(() => {}); } });
   function read() { const k = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); input.steer = k || touchX; input.brake = !!(keys.KeyS || keys.ArrowDown || touchBrake); return input; }
 
-  return { screen, load, loaded, poster, story, storyCard, storyBar, spy, start, credits, garage, order, delivered, out, paused, learn, talk, ending, share, card, shareText, hud, map, bubble, clearBubble, placeBubbles, ask, askTime, askOff, ZONE, flash, shutter, phone, ride, read, save, words, rupee, isTouch, set onShout(f) { onShout = f; }, set actions(a) { actions = a; } };
+  return { screen, load, loaded, story, storyCard, storyBar, spy, start, credits, garage, order, delivered, out, paused, learn, talk, ending, share, card, shareText, hud, map, bubble, clearBubble, placeBubbles, ask, askTime, askOff, ZONE, flash, shutter, phone, ride, read, save, words, rupee, isTouch, set onShout(f) { onShout = f; }, set actions(a) { actions = a; } };
 })();
