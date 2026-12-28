@@ -20,11 +20,9 @@ const UI = (() => {
   /* loading: our picture, the Coimbatore Local board and a count from 0 to 100, then straight to the story.
      Browsers play nothing before a tap, so a tap any time while loading turns sound on; without one, we ask at 100 */
   const heading = () => `<header><h1>${LOGO}TRAPIDO</h1></header>`;
-  /* a full-screen picture from the img folder (name.jpg, else name.png); plain colour until it is there */
-  const art = name => `<img class="bg" alt="" src="img/${name}.jpg" onerror="if(this.src.slice(-3)==='jpg')this.src='img/${name}.png';else this.remove()">`;
   function loaded(done) {
     const s = $('#splash'); if (!s || !s.addEventListener) return done();
-    const pic = s.querySelector('.art'), num = s.querySelector('.num'), bar = s.querySelector('.loader i'), bike = s.querySelector('.loader svg'), hint = s.querySelector('p'); pic.innerHTML = art('loading'); s.querySelector('h1').innerHTML = LOGO + 'TRAPIDO';
+    const num = s.querySelector('.num'), bar = s.querySelector('.loader i'), bike = s.querySelector('.loader svg'), hint = s.querySelector('p'); s.querySelector('h1').innerHTML = LOGO + 'TRAPIDO';
     let tapped = false, full = false, over = false; const t0 = performance.now();
     const go = () => { if (over) return; over = true; removeEventListener('keydown', tap); setTimeout(() => { s.remove(); done(); }, 200); };
     const tap = () => { Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); tapped = true; if (full) go(); else hint.textContent = '🔊 Sound is on'; };
@@ -47,7 +45,7 @@ const UI = (() => {
   /* the Start page: the same picture, one big Start, and the rest kept small */
   function start(on, best) {
     const ta = script === 'ta';
-    screen('title', `${art('title')}<div class="side">${heading()}<div class="menu"><button class="big play">▶ Start</button>
+    screen('title', `<img class="bg" alt="" src="img/title.jpg"><div class="side">${heading()}<div class="menu"><button class="big play">▶ Start</button>
       <nav><button class="learn">Practice</button><button class="how">How to play</button><button class="again">Story</button><button class="shop">Garage</button><button class="cred">Credits</button></nav>
       <nav class="set"><button data-s="ta" aria-pressed="${ta}">Lines: Tamil script</button><button data-s="tl" aria-pressed="${!ta}">Lines: English letters</button><button class="snd">Sound: ${Sound.on ? 'on' : 'off'}</button>${voiceBtn('link')}${best ? `<span>Best: ${best} of 6 rides</span>` : ''}</nav>
       <small>This is only a game. Ride safely and wear a helmet.</small></div></div>`,
