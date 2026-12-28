@@ -17,12 +17,13 @@ const UI = (() => {
   /* TRAPIDO's own mark: a violet tile with a T made of handlebars */
   const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#5b2bd1"/><path d="M13 21h38M32 21v30" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="13" cy="21" r="6" fill="#35e0b0"/><circle cx="51" cy="21" r="6" fill="#35e0b0"/></svg>';
   const load = t => screen('load', `<div><b>${esc(t)}</b></div>`);
-  /* browsers play nothing before a tap, so ask for one before the story */
-  const loaded = () => new Promise(done => {
-    const s = $('#splash'); if (!s || !s.addEventListener) return done(); const p = s.querySelector('p'); if (p) { p.textContent = '🔊 சத்தத்தோட பாக்க ஸ்கிரீன தொடுங்க · Tap anywhere for sound'; p.className = 'ask'; }
-    const go = () => { removeEventListener('keydown', go); Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); setTimeout(() => { s.remove(); done(); }, 200); };
-    s.addEventListener('pointerdown', go, { once: true }); addEventListener('keydown', go);
-  });
+  /* the loading board stays for a short set time, then the title picture */
+  const loaded = () => { const s = $('#splash'); if (s) s.remove(); };
+  /* the title: our picture and one Start button. The tap also lets the browser play sound for the story */
+  function poster(go) {
+    const tall = innerWidth < innerHeight;
+    screen('poster', `${POSTER.svg(tall ? 'xMidYMax meet' : 'xMidYMax slice')}<header><h1>${LOGO}TRAPIDO</h1><p>கோயம்புத்தூர் லோக்கல் · பைக் டாக்ஸி காமெடி</p></header><button class="big">▶ ஸ்டார்ட் · Start</button>`, { '.big': () => { Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); setTimeout(go, 200); } });
+  }
   /* the opening story: a card on top, a bar for the minute, and Skip */
   function story(skip) {
     const s = screen('story', `<p class="chap"></p><div class="sbar"><i></i></div><p class="tapme">${Sound.live ? '' : '🔊 சத்தத்துக்கு ஸ்கிரீன தொடுங்க · Tap for sound'}</p><button class="big skip">Skip ⏭</button>`, { '.skip': () => { Sound.start(); skip(); } });
@@ -131,5 +132,5 @@ const UI = (() => {
   const root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen; if (!goFull) $('#full').hidden = true; $('#full').addEventListener('click', () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const p = goFull.call(root); if (p && p.catch) p.catch(() => {}); } });
   function read() { const k = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0); input.steer = k || touchX; input.brake = !!(keys.KeyS || keys.ArrowDown || touchBrake); return input; }
 
-  return { screen, load, loaded, story, storyCard, storyBar, spy, start, credits, garage, order, delivered, out, paused, learn, talk, ending, share, card, shareText, hud, map, bubble, clearBubble, placeBubbles, ask, askTime, askOff, ZONE, flash, shutter, phone, ride, read, save, words, rupee, isTouch, set onShout(f) { onShout = f; }, set actions(a) { actions = a; } };
+  return { screen, load, loaded, poster, story, storyCard, storyBar, spy, start, credits, garage, order, delivered, out, paused, learn, talk, ending, share, card, shareText, hud, map, bubble, clearBubble, placeBubbles, ask, askTime, askOff, ZONE, flash, shutter, phone, ride, read, save, words, rupee, isTouch, set onShout(f) { onShout = f; }, set actions(a) { actions = a; } };
 })();

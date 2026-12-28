@@ -187,3 +187,13 @@ b { font-weight: 700; }
 /* a calmer, more photographic picture: less candy colour, a little more contrast */
 #view { filter: saturate(.84) contrast(1.08) brightness(.98); }
 #splash { cursor: pointer; } #splash p.ask { font-size: clamp(17px, 3vw, 24px); color: #ffd21f; animation: ask 1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .45; } }
+
+/* title picture: name across the top, one Start button at the bottom */
+#poster { padding: 0; overflow: hidden; background: #241a52; }
+#poster svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#poster header { position: absolute; top: 4%; left: 0; right: 0; text-align: center; color: #fff; }
+#poster h1 { margin: 0; font-size: clamp(52px, 11vw, 132px); line-height: 1; font-weight: 800; letter-spacing: .06em; text-shadow: 0 6px 0 #14101f; }
+#poster p { display: inline-block; margin: 8px 12px 0; padding: 4px 16px; background: #0a6b3b; border: 2px solid #fff; border-radius: 8px; font-size: clamp(14px, 2.2vw, 22px); font-weight: 700; }
+#poster .big { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(22px, 3.4vw, 36px); padding: 10px 44px; background: #35e0b0; color: #14101f; border: 4px solid #14101f; border-radius: 999px; box-shadow: 0 7px 0 #14101f; }
+#splash { cursor: default; }
+@media (orientation: portrait) { #poster svg { height: 86%; } }
