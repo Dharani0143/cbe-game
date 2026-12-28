@@ -31,8 +31,9 @@ const Traffic = (() => {
   const put = v => { const c = City.at(v.e, v.dir > 0 ? v.p : v.e.len - v.p, tmp), dx = c.dx * v.dir, dz = c.dz * v.dir; v.x = c.x + dz * v.lat; v.z = c.z - dx * v.lat; v.y = c.y; v.h = Math.atan2(dx, dz); v.pitch = -Math.atan(c.slope * v.dir); };
 
   function respawn(v, near) {
+    const nearby = City.around(player.x, player.z, 210);
     for (let tries = 0; tries < 30; tries++) {
-      const e = pick(City.edges); if (e.closed || v.W > 1.9 && e.hw < 6) continue; const dir = R() < .5 ? 1 : -1, r = City.nodes[dir > 0 ? e.a : e.b].hw + 4, p = r + R() * Math.max(1, e.len - r * 2 - 6), c = City.at(e, dir > 0 ? p : e.len - p, tmp), d = Math.hypot(c.x - player.x, c.z - player.z);
+      const e = pick(nearby.length ? nearby : City.edges); if (e.closed || v.W > 1.9 && e.hw < 6 || e.cls === 4 && R() < .8) continue; const dir = R() < .5 ? 1 : -1, r = City.nodes[dir > 0 ? e.a : e.b].hw + 4, p = r + R() * Math.max(1, e.len - r * 2 - 6), c = City.at(e, dir > 0 ? p : e.len - p, tmp), d = Math.hypot(c.x - player.x, c.z - player.z);
       const ahead = (c.x - player.x) * Math.sin(player.h) + (c.z - player.z) * Math.cos(player.h) > 0;
       if (d > 210 || d < (near ? 28 : ahead ? 110 : 60)) continue;
       v.e = e; v.dir = dir; v.p = p; v.lat = v.tlat = lane(v, e); v.v = v.vmax * .8; v.turn = null; v.stuck = 0; put(v);

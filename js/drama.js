@@ -67,7 +67,7 @@ const Drama = (() => {
 
   /* ---------- the stage: a tea stall on 100 Feet Road ---------- */
   function build() {
-    unbuild(); const p = City.place(['H1', 'H2', .5, -1]), road = Math.atan2(p.dx, p.dz), face = p.face, list = [];
+    unbuild(); const p = City.place([-300, -380, -1]), road = Math.atan2(p.dx, p.dz), face = p.face, list = [];
     const k = new Kit(); k.add(BOX, '#7a4a2a', 0, .5, -.9, 0, 0, 0, 2.4, 1, .7); k.add(BOX, '#d8432f', 0, 2.5, -.9, .18, 0, 0, 3.2, .12, 1.7); for (const x of [-1.45, 1.45]) k.add(CYL, '#555a60', x, 1.25, -.3, 0, 0, 0, .04, 2.5, .04);
     k.add(CYL, '#c9ccd2', -.7, 1.3, -.9, 0, 0, 0, .22, .6, .22); for (let i = 0; i < 4; i++) k.add(CYL, '#b06a35', .1 + i * .25, 1.1, -.75, 0, 0, 0, .07, .16, .07);
     k.add(BOX, '#8a5a32', 0, .74, .9, 0, 0, 0, 2.6, .12, .55); for (const x of [-1.15, 1.15]) k.add(BOX, '#5a3a22', x, .34, .9, 0, 0, 0, .12, .68, .45);

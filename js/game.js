@@ -33,8 +33,8 @@ const Game = (() => {
   /* the opening picture: the two friends circling the RS Puram clock on the way to the party */
   let loop = 2.2; const LOOP = 6.4;
   /* which part of town the rider is in: each has its own bus song */
-  const AREAS = ['G', 'CC2', 'H3', 'B2', 'U', 'AS', 'R2', 'D2', 'M2', 'W2'];
-  const areaAt = () => AREAS.reduce((best, id, i) => { const n = City.nodes[id], d = Math.hypot(n.x - b.x, n.z - b.z); return d < best[1] ? [i, d] : best; }, [0, 1e9])[0];
+  const AREAS = [[260, 40], [-400, -80], [-300, -380], [800, 40], [60, 1500], [1000, 1180], [1000, 1700], [-1750, 760], [-1500, 500], [-800, 1200]];
+  const areaAt = () => AREAS.reduce((best, [x, z], i) => { const d = Math.hypot(x - b.x, z - b.z); return d < best[1] ? [i, d] : best; }, [0, 1e9])[0];
   function parade(dt) { loop += dt * .3; const c = City.tower; b.x = c.x + Math.cos(loop) * LOOP; b.z = c.z + Math.sin(loop) * LOOP; b.y = 0; b.slope = 0; b.dir = 1; b.h = b.vh = Math.atan2(-Math.sin(loop), Math.cos(loop)); b.v = 6; b.steer = .3; }
   function animate(dt) {
     if (state === 'menu') parade(dt);
@@ -86,7 +86,7 @@ const Game = (() => {
   function move(dt, tumbling) {
     const wet = City.sky.wet === 1, o = run.order; b.vh = wrap(b.vh + wrap(b.h - b.vh) * Math.min(1, dt * (wet ? 4.2 : 18))); b.x += Math.sin(b.vh) * b.v * dt; b.z += Math.cos(b.vh) * b.v * dt;
     if (o && o.wind && b.e.style === 'fly' && b.y > 2.5 && !tumbling) { wind = Math.sin(clock * .9) > -.25 ? 1 : 0; const c = City.at(b.e, b.s); b.x += c.dz * wind * 2.1 * dt; b.z -= c.dx * wind * 2.1 * dt; if (!run.said.wind) { run.said.wind = 1; UI.flash('Side wind! Steer against it'); } } else wind = 0;
-    City.near(b.x, b.z, N); /* closed roads count as walls */
+    N.level = b.y; N.prefer = steps.length ? new Set(steps.slice(0, 3).map(q => q.e)) : null; City.near(b.x, b.z, N); /* a flyover overhead is not the road. Closed roads count as walls */
     const over = N.over + .55; b.off = over > -1; if (over > 0) {
       let nx = b.x - N.cx, nz = b.z - N.cz; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; b.x -= nx * over; b.z -= nz * over; const into = Math.sin(b.vh) * nx + Math.cos(b.vh) * nz;
       if (into > 0 && !tumbling) { if (into > .8 && b.v > 12 && b.safe <= 0) crash(); else { b.v = Math.max(1.5, b.v - (4 + into * 60) * dt); let g = Math.atan2(N.dx, N.dz), q = wrap(g - b.h); if (Math.abs(q) > Math.PI / 2) q = wrap(q + Math.PI); b.h = wrap(b.h + q * Math.min(1, dt * 5)); if (b.v > 6) shake = Math.max(shake, .1); } }
@@ -157,14 +157,15 @@ const Game = (() => {
   function grabPhoto() { R.render(scene, cam); const c = document.createElement('canvas'), w = R.domElement.width, h = R.domElement.height, k = Math.min(1, 1080 / w); c.width = w * k; c.height = h * k; c.getContext('2d').drawImage(R.domElement, 0, 0, c.width, c.height); return c; }
 
   /* ---------- practice ---------- */
+  const LEARN = [[-850, -10, -1], [600, 40, -1]];
   function learn(then) {
-    fresh(); makeRig(); City.setSky('morning'); Traffic.clear(); const e = City.byId['G-CC1']; setBike(e, 30, 1, e.hw * .34); path = City.route(City.place(['CC3', 'H4', .5, -1])); City.showClosed(); zone = null; beam.visible = ring.visible = false; run.order = null; Object.assign(run, { crash: 0, hold: 0, freeze: 0, said: {}, turn: null, time: ORDER_TIME, spoke: null }); state = 'learn'; Sound.start(); Sound.music('ride'); UI.ride(true); snap();
+    fresh(); makeRig(); City.setSky('morning'); Traffic.clear(); const e = City.place([-250, -90, -1]).e; setBike(e, e.len * .2, 1, e.hw * .34); path = City.route(City.place(LEARN[0])); City.showClosed(); zone = null; beam.visible = ring.visible = false; run.order = null; Object.assign(run, { crash: 0, hold: 0, freeze: 0, said: {}, turn: null, time: ORDER_TIME, spoke: null }); state = 'learn'; Sound.start(); Sound.music('ride'); UI.ride(true); snap();
     const end = () => { lesson = null; UI.save.set('learned', true); Traffic.clear(); then(); }; lesson = { n: -1, t: 0, l: 0, r: 0, end, done: true };
   }
   function teach(dt) {
     const L = lesson, i = UI.read(); L.t += dt; quiet -= dt; if (L.done) { L.done = false; L.n++; L.t = 0; if (L.n > 0) Sound.pick(); const T = UI.isTouch; if (L.n === 0) UI.learn('Steer left and right', T ? 'Slide your left thumb. The bike speeds up on its own.' : 'Use A and D or the arrow keys. The bike speeds up on its own.', L.end); if (L.n === 1) UI.learn('Now brake', T ? 'Hold the red button.' : 'Hold S or the down arrow.', L.end); if (L.n === 2) UI.learn('Ready!', 'Pick up quietly at the auto stand. Then run!', L.end); }
     if (L.n === 0) { if (i.steer < -.3) L.l += dt; if (i.steer > .3) L.r += dt; if (L.l > .25 && L.r > .25) L.done = true; } if (L.n === 1 && i.brake && b.v < 6) L.done = true; if (L.n === 2 && L.t > 2.2) L.end();
-    if (path.dist(b.e, b.s) < 40) path = City.route(City.place(path.target.e.a === 'CC3' ? ['G', 'B1', .5, -1] : ['CC3', 'H4', .5, -1]));
+    if (path.dist(b.e, b.s) < 40) path = City.route(City.place(LEARN[path.target.x < -300 ? 1 : 0]));
   }
 
   /* ---------- menu and pause ---------- */
@@ -176,7 +177,7 @@ const Game = (() => {
   function resume() { Sound.pause(false); state = before; UI.screen(); if (lesson) { lesson.n--; lesson.done = true; } }
 
   /* ---------- camera ---------- */
-  function snap() { camH = b.h; camP.set(0, -99, 0); }
+  function snap() { camH = b.h; camP.set(0, -99, 0); City.stream(b.x, b.z, true); }
   function camera(dt) {
     if (state === 'story' || state === 'peace' || state === 'home') { const tall = innerWidth < innerHeight, v = Drama.view; if (v.cam) { cam.position.set(...v.cam); cam.fov = tall ? 62 : 50; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.lookAt(...v.look); camP.copy(cam.position); } return; }
     const tall = innerWidth < innerHeight, live = ['ride', 'learn', 'pause', 'order', 'out'].includes(state), want = new V3(), at = new V3(); shake = Math.max(0, shake - dt * 1.4);

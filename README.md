@@ -71,3 +71,7 @@ It is kept under the git tag `delivery-game`.
 - Computer voices: [Indic Tiny TTS Tamil](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil) by Sulabh Katiyar (CC BY 4.0), trained on [Rasa](https://huggingface.co/datasets/ai4bharat/Rasa) by AI4Bharat: Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024 (CC BY 4.0), with the Vocos vocoder (MIT). Pitch, speed and tone changed per character
 - Three.js r128, MIT licence (`lib/three-LICENSE.txt`)
 - Baloo Thambi 2 font, SIL Open Font License (`fonts/OFL.txt`)
+
+## The map
+
+`js/map.js` holds the real streets round Gandhipuram at true size, made from OpenStreetMap data (c) OpenStreetMap contributors (ODbL). To rebuild it: `node tools/map.js <folder with streets.json and places.json>`.
