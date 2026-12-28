@@ -1,7 +1,7 @@
 /* All sound is made in the browser. The tune is original, with a Kovai folk (6/8) beat. No recordings, no film songs. */
 
 const Sound = (() => {
-  let held = false, away = false, ac = null, master, music, fx, talk, noise, engine = null, rainG, crowdG, on = true, tempo = .165, step = 0, next = 0, mode = 'off', timer = null;
+  let held = false, away = false, ac = null, master, music, fx, talk, noise, engine = null, rainG, crowdG, on = true, step = 0, next = 0, mode = 'off', timer = null;
   try { on = localStorage.getItem('mve-sound') !== '0'; } catch (e) { /* private window */ }
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
   /* silent while the game is paused, or while its tab is hidden or closed */
@@ -23,10 +23,8 @@ const Sound = (() => {
   /* folk drums: low thavil side, sharp parai side, small cymbals */
   const LOW = t => { tone(150, 62, .2, .95, 'sine', t, music); burst(180, 1, .05, .3, 'lowpass', t, music); }, HIGH = (t, v = .5) => { tone(430, 300, .07, v * .5, 'triangle', t, music); burst(1500, 1.4, .07, v, 'bandpass', t, music); }, TING = (t, v = .1) => burst(7800, 5, .06, v, 'bandpass', t, music);
   const SA = 293.66, N = n => SA * Math.pow(2, n / 12);
-  /* original melody, steps above Sa. null = hold */
-  const TUNE = [[0, , 4, 5, , 7, 9, , 7, 5, 4, 5], [7, , 7, 9, 12, , 9, 7, 5, 4, , 0], [12, , 12, 14, , 12, 9, , 7, 9, 12, 9], [7, 5, 4, 5, , 4, 0, , -3, 0, , null], [0, 4, 7, 9, , 7, 5, 7, 5, 4, , 0], [9, , 12, 14, 16, 14, 12, , 9, 7, , 9], [16, , 14, 12, , 14, 12, 9, 7, 9, , 7], [5, 7, 5, 4, , -3, 0, , 0, , , null]];
-  const BASS = [0, 0, 9, 0, 5, 9, 7, 0];
-  function reed(n, t, d) { const f = N(n), o = ac.createOscillator(), o2 = ac.createOscillator(), b = ac.createBiquadFilter(), g = gain(0, music), l = ac.createOscillator(), lg = gain(f * .012, o.frequency); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .05); o2.frequency.value = f * 2.003; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = .8; l.frequency.value = 5.8; l.connect(lg); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.24, t + .03); g.gain.setValueAtTime(.2, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(b); o2.connect(gain(.25, b)); b.connect(g); for (const x of [o, o2, l]) { x.start(t); x.stop(t + d + .05); } }
+  /* our own tune, steps above Sa. null = rest */
+  const _ = null, LEAD = [[12, _, 12, 15, _, 12, 10, _, 7, _, 10, 12, _, _, _, _], [15, _, 15, 17, _, 15, 12, _, 10, _, 12, 7, _, _, _, _], [17, _, 19, 17, 15, _, 12, _, 15, _, 17, 19, _, 22, _, _], [19, 17, 15, _, 12, _, 10, 12, _, 7, _, 10, 12, _, _, _]];
   /* the songs government buses play: ten tunes of our own, one for each part of town, heard through a small speaker.
      step = seconds, notes are steps above Sa (an empty place holds), kick / clap = beats out of 16 */
   let busG = null, busAt = 0, busStep = 0, busLevel = 0, song = 0;
@@ -60,13 +58,12 @@ const Sound = (() => {
   function tick() {
     if (ac) busTick();
     if (mode === 'off' || mode === 'ride' || ac.state !== 'running') /* on the road the only song is the one from a government bus */ { next = Math.max(next, ac.currentTime + .05); return; } if (next < ac.currentTime - .3) next = ac.currentTime + .05;
-    const T = mode === 'party' ? .148 : mode === 'hurry' ? .14 : tempo;
+    const chase = mode === 'hurry', party = mode === 'party', T = chase ? .098 : party ? .112 : .118;
     while (next < ac.currentTime + .16) {
-      const bar = Math.floor(step / 12) % 16, s = step % 12, t = next, party = mode === 'party';
-      if (s === 0 || s === 6 || (s === 10 && bar % 2)) LOW(t); if ([2, 3, 5, 8, 9, 11].includes(s)) HIGH(t, [3, 9].includes(s) ? .55 : .28); if (s % 3 === 0 || party) TING(t, s % 3 ? .05 : .12); if (bar % 4 === 3 && s > 6) HIGH(t + T / 2, .3);
-      if (party && s % 3 === 0) { tone(120, 45, .16, .9, 'sine', t, music); }
-      if (s % 6 === 0) tone(N(BASS[bar % 8] - 24), N(BASS[bar % 8] - 24), T * 4, .5, 'triangle', t, music);
-      const play = party || mode === 'menu'; if (play) { const n = TUNE[bar % 8][s]; if (n !== undefined && n !== null) { let k = 1; while (s + k < 12 && TUNE[bar % 8][s + k] === undefined) k++; reed(n, t, T * k * .95); } }
+      const s = step % 16, bar = Math.floor(step / 16) % 8, t = next;
+      if ([0, 3, 8, 11].includes(s) || chase && s % 4 === 0) LOW(t); if ([4, 7, 10, 12, 14].includes(s)) HIGH(t, s === 4 || s === 12 ? .6 : .3); TING(t, s % 2 ? .04 : .09); if (bar % 4 === 3 && s > 11) HIGH(t + T / 2, .4);
+      if (s % 2 === 0) { const f = N((chase ? [0, 0, 1, 0, 3, 1, 0, -2] : [0, 12, 0, 7, 5, 12, 7, 10])[s / 2] + [0, 0, 5, 7][bar % 4] - 24); tone(f, f, T * 1.5, .42, 'triangle', t, music); }
+      if (!chase) { const n = LEAD[bar % 4][s]; if (n !== null) { const f = N(n); tone(f * .94, f, T * 1.6, .2, 'square', t, music, .01); tone(f * 2, f * 2, T * .7, .07, 'sawtooth', t, music); if (party) tone(f / 2, f / 2, T * 1.4, .12, 'sawtooth', t, music); } }
       step++; next += T;
     }
   }
@@ -84,17 +81,19 @@ const Sound = (() => {
     conductor: [190, 1.35, 'square'], auto: [120, 1, 'sawtooth'], uncle: [140, .8, 'triangle'], phone: [225, 1.25, 'square'], boys: [285, 1.35, 'sawtooth'], police: [95, .9, 'square'] };
   const MOUTH = { a: [850, 1250], e: [520, 1900], i: [320, 2350], o: [520, 920], u: [360, 800] };
   function babble(who, text, done) {
-    const [base, speed, wave] = TOON[who] || TOON.hero, out = gain(.9, talk), list = String(text).toLowerCase().match(/[^aeiou]*[aeiou]+|[.!?,…]+/g) || ['ha'], ask = /\?/.test(text), shout = /!/.test(text);
-    let t = ac.currentTime + .03, last = null, n = 0;
+    const [base, speed, wave] = TOON[who] || TOON.hero, out = gain(2.4, talk), list = String(text).toLowerCase().match(/[^aeiou]*[aeiou]+|[.!?,…]+/g) || ['ha'], ask = /\?/.test(text), shout = /!/.test(text);
+    let t = ac.currentTime + .03, last = null;
     list.slice(0, 34).forEach((s, i) => {
-      if (/^[.!?,…]/.test(s)) { t += .16 / speed; return; } if (/\s/.test(s)) t += .045 / speed;
-      const v = MOUTH[s.slice(-1)] || MOUTH.a, long = /([aeiou])\1/.test(s), d = (long ? .17 : .095) / speed, c = s.charCodeAt(0), end = i >= list.length - 3;
-      const f = base * (1 + ((c * 7 + i * 13) % 9 - 4) * .045) * (shout && i < 4 ? 1.18 : 1), o = ac.createOscillator(), g = gain(0, out); o.type = wave;
-      o.frequency.setValueAtTime(f * (c % 2 ? .86 : 1.16), t); o.frequency.linearRampToValueAtTime(end && ask ? f * 1.7 : end ? f * .7 : f, t + d);
-      for (const [k, q] of [[v[0], 5], [v[1], 8]]) { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = k; b.Q.value = q; o.connect(b); b.connect(g); }
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1.5, t + .016); g.gain.linearRampToValueAtTime(.9, t + d * .65); g.gain.linearRampToValueAtTime(.0001, t + d);
-      o.start(t); o.stop(t + d + .02); last = o; t += d + .012; n++;
-      if (/[ktpd]/.test(s[0])) burst(2600, 2, .025, .25, 'bandpass', t - d - .012, out);
+      if (/^[.!?,…]/.test(s)) { t += .18 / speed; return; } if (/\s/.test(s)) t += .05 / speed;
+      const v = MOUTH[s.slice(-1)] || MOUTH.a, long = /([aeiou])\1/.test(s), d = (long ? .22 : .13) / speed, k0 = s.trim()[0] || 'a', c = s.charCodeAt(s.length - 1) + i * 7, end = i >= list.length - 3;
+      const f = base * (1 + (c % 9 - 4) * .075) * (shout && i < 4 ? 1.25 : 1), o = ac.createOscillator(), g = gain(0, out); o.type = wave;
+      o.frequency.setValueAtTime(f * (c % 2 ? .72 : 1.35), t); o.frequency.exponentialRampToValueAtTime(f * 1.08, t + d * .4); o.frequency.exponentialRampToValueAtTime(end && ask ? f * 1.9 : end ? f * .62 : f * .94, t + d);
+      for (const [hz, q, amp] of [[v[0], 4, 1.3], [v[1], 6, 1]]) { const b = ac.createBiquadFilter(), a = gain(amp, g); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(/[mnbpvw]/.test(k0) ? 260 : hz * .65, t); b.frequency.linearRampToValueAtTime(hz, t + d * .35); b.frequency.linearRampToValueAtTime(hz * .8, t + d); o.connect(b); b.connect(a); }
+      const low = ac.createBiquadFilter(), body = gain(.22, g); low.type = 'lowpass'; low.frequency.value = f * 3; o.connect(low); low.connect(body);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1, t + .018); g.gain.linearRampToValueAtTime(.7, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d);
+      o.start(t); o.stop(t + d + .02); last = o;
+      if (/[sczj]/.test(k0)) burst(5600, 1.5, .05, .22, 'bandpass', t, out); else if (/[ktpdg]/.test(k0)) burst(2400, 2, .022, .3, 'bandpass', t, out);
+      t += d + .018;
     });
     if (last) last.onended = done;
     return { sec: t - ac.currentTime, stop() { if (last) last.onended = null; out.gain.setTargetAtTime(0, ac.currentTime, .012); setTimeout(() => out.disconnect && out.disconnect(), 120); } };

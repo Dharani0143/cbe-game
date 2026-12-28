@@ -17,7 +17,12 @@ const UI = (() => {
   /* TRAPIDO's own mark: a violet tile with a T made of handlebars */
   const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#5b2bd1"/><path d="M13 21h38M32 21v30" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="13" cy="21" r="6" fill="#35e0b0"/><circle cx="51" cy="21" r="6" fill="#35e0b0"/></svg>';
   const load = t => screen('load', `<div><b>${esc(t)}</b></div>`);
-  const loaded = () => { const s = $('#splash'); if (s) s.remove(); };
+  /* browsers play nothing before a tap, so ask for one before the story */
+  const loaded = () => new Promise(done => {
+    const s = $('#splash'); if (!s || !s.addEventListener) return done(); const p = s.querySelector('p'); if (p) { p.textContent = '🔊 சத்தத்தோட பாக்க ஸ்கிரீன தொடுங்க · Tap anywhere for sound'; p.className = 'ask'; }
+    const go = () => { removeEventListener('keydown', go); Sound.start(); if (!Sound.on) Sound.toggle(); if (!Voice.on) Voice.toggle(); setTimeout(() => { s.remove(); done(); }, 200); };
+    s.addEventListener('pointerdown', go, { once: true }); addEventListener('keydown', go);
+  });
   /* the opening story: a card on top, a bar for the minute, and Skip */
   function story(skip) {
     const s = screen('story', `<p class="chap"></p><div class="sbar"><i></i></div><p class="tapme">${Sound.live ? '' : '🔊 சத்தத்துக்கு ஸ்கிரீன தொடுங்க · Tap for sound'}</p><button class="big skip">Skip ⏭</button>`, { '.skip': () => { Sound.start(); skip(); } });

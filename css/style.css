@@ -184,3 +184,6 @@ b { font-weight: 700; }
 #spy[hidden] { display: none; } #spy .meter { height: 10px; background: #fff3; border-radius: 6px; margin: 5px 0 7px; overflow: hidden; } #spy .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35e0b0, #ffd21f, #ff4a2e); }
 #spy button { font: inherit; font-weight: 800; font-size: 18px; border: 0; border-radius: 10px; padding: 4px 18px; background: #ffd21f; color: #1c1210; cursor: pointer; } #spy button:disabled { opacity: .4; } #spy kbd { margin-left: 8px; font-size: 12px; }
 @media (max-height: 520px) { .gb.main { top: 6%; } #splash .signs { top: 38%; } .gb em { display: none; } #spy { top: 84px; } }
+/* a calmer, more photographic picture: less candy colour, a little more contrast */
+#view { filter: saturate(.84) contrast(1.08) brightness(.98); }
+#splash { cursor: pointer; } #splash p.ask { font-size: clamp(17px, 3vw, 24px); color: #ffd21f; animation: ask 1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .45; } }
