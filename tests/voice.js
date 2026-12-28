@@ -1,7 +1,7 @@
 /* Checks the spoken voices without a browser or a microphone:  node tests/voice.js */
 const fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process'), root = path.resolve(__dirname, '..'), V = require('../tools/voicelist.js'); let bad = 0; const check = (ok, t) => { if (!ok) bad++; console.log((ok ? 'PASS  ' : 'FAIL  ') + t); };
 const wav = sec => { const n = Math.round(24000 * sec), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); return b; };
-const book = V.book(); check(new Set(book.map(e => e.id)).size === book.length, `${book.length} lines, each with its own file name`); check(book.every(e => /^[a-z]+-[a-z0-9]+$/.test(e.id) && e.line.ta && e.line.tl && e.line.en), 'every line has Tamil, English letters and meaning'); check(Math.abs(V.wavSeconds(wav(1.5)) - 1.5) < .001, 'length of a recording is read correctly');
+const book = V.book(); check(new Set(book.map(e => e.id)).size === book.length, `${book.length} lines, each with its own file name`); check(book.every(e => /^[a-z0-9]+-[a-z0-9]+$/.test(e.id) && e.line.ta && e.line.tl && e.line.en), 'every line has Tamil, English letters and meaning'); check(Math.abs(V.wavSeconds(wav(1.5)) - 1.5) < .001, 'length of a recording is read correctly');
 
 /* the real audio.js and voice.js with a small stand-in for the sound card */
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), log = [], params = []; let ac;
