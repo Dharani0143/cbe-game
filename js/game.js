@@ -78,8 +78,10 @@ const Game = (() => {
     const want = free ? i.steer : 0; b.steer += (want - b.steer) * Math.min(1, dt * (wet ? 6 : 10)); const r = b.v / VMAX;
     b.h = wrap(b.h - b.steer * (2.3 - r * .85) * clamp(b.v / 3, .55, 1) * dt);
     if (Math.abs(i.steer) < .06 && b.e) { const c = City.at(b.e, b.s), end = Math.min(b.s, b.e.len - b.s); if (end > City.nodes[b.s < b.e.len / 2 ? b.e.a : b.e.b].hw * .8) { let g = Math.atan2(c.dx, c.dz), q = wrap(g - b.h); if (Math.abs(q) > Math.PI / 2) q = wrap(q + Math.PI); if (Math.abs(q) < .75) b.h = wrap(b.h + q * Math.min(1, dt * 2.6)); } }
-    let max = VMAX * (1 - Math.abs(b.steer) * .16) * (wet ? .94 : 1); const f = state === 'ride' || state === 'learn' ? Traffic.blocker() : null; if (f) max = Math.min(max, Math.max(0, f.v + (f.gap - 1.6) * 1.5)); if (!free) max = 0;
-    if (i.brake && free) { b.v = Math.max(0, b.v - (wet ? 9 : 15) * dt); if (!run.skid && b.v > 9) { run.skid = 1; Sound.skid(); } } else { run.skid = 0; if (b.v < max) b.v = Math.min(max, b.v + (5.8 - r * 3) * dt); else b.v = Math.max(max, b.v - (free ? f ? 22 : 7 : 24) * dt); }
+    /* boost: about three seconds of it, back in nine */
+    const boosting = i.boost && !i.brake && free && run.boost > (run.boosting ? 0 : .2); if (boosting && !run.boosting) Sound.boost(); run.boosting = boosting; run.boost = clamp((run.boost === undefined ? 1 : run.boost) + (boosting ? -dt / 3 : dt / 9), 0, 1); UI.boost(run.boost, boosting);
+    let max = VMAX * (boosting ? 1.35 : 1) * (1 - Math.abs(b.steer) * .16) * (wet ? .94 : 1); const f = state === 'ride' || state === 'learn' ? Traffic.blocker() : null; if (f) max = Math.min(max, Math.max(0, f.v + (f.gap - 1.6) * 1.5)); if (!free) max = 0;
+    if (i.brake && free) { b.v = Math.max(0, b.v - (wet ? 9 : 15) * dt); if (!run.skid && b.v > 9) { run.skid = 1; Sound.skid(); } } else { run.skid = 0; if (b.v < max) b.v = Math.min(max, b.v + (boosting ? 9 : Math.max(2, 5.8 - r * 3)) * dt); else b.v = Math.max(max, b.v - (free ? f ? 22 : 7 : 24) * dt); }
     move(dt, false);
   }
   const N = {};
@@ -129,7 +131,7 @@ const Game = (() => {
   function begin() { fresh(); deal(); camH = b.h; nextOrder(); }
   function person(who, p) { if (customer) scene.remove(customer); customer = makePerson({ ...PEOPLE[who[0]], ...who[1] }); customer.position.set(p.px, p.y, p.pz); customer.rotation.y = p.face; customer.traverse(m => { m.castShadow = false; }); scene.add(customer); }
   function nextOrder() {
-    const o = ORDERS[seq[run.i]], at = City.place(o.start); run.order = o; b.e = at.e; b.s = at.s; b.v = 0; Object.assign(run, { time: o.time || ORDER_TIME, has: false, caught: false, crash: 0, hold: 0, freeze: 0, said: {}, turn: null, spoke: null, bumped: 0 }); chat = null; state = 'order'; UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); makeRig(); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music('ride'); Sound.ring();
+    const o = ORDERS[seq[run.i]], at = City.place(o.start); run.order = o; b.e = at.e; b.s = at.s; b.v = 0; Object.assign(run, { boost: 1, boosting: false, time: o.time || ORDER_TIME, has: false, caught: false, crash: 0, hold: 0, freeze: 0, said: {}, turn: null, spoke: null, bumped: 0 }); chat = null; state = 'order'; UI.clearBubble(); UI.ride(false); Traffic.clear(); City.setSky(o.sky); makeRig(); Traffic.night(!!City.sky.lamp); cone.visible = !!City.sky.lamp; Sound.rain(City.sky.wet === 1 ? 1 : 0); Sound.music('ride'); Sound.ring();
     setTarget(City.place(o.pick), '#2fd06f'); person(o.look, zone); Drama.setStand(o);
     City.showClosed(); faceRoute(); snap(); UI.order(o, run.i, () => { Sound.start(); Traffic.reset(o); Traffic.night(!!City.sky.lamp); state = 'ride'; UI.screen(); UI.ride(true); tNext = 0; plan(1); });
   }
@@ -163,7 +165,7 @@ const Game = (() => {
     const end = () => { lesson = null; UI.save.set('learned', true); Traffic.clear(); then(); }; lesson = { n: -1, t: 0, l: 0, r: 0, end, done: true };
   }
   function teach(dt) {
-    const L = lesson, i = UI.read(); L.t += dt; quiet -= dt; if (L.done) { L.done = false; L.n++; L.t = 0; if (L.n > 0) Sound.pick(); const T = UI.isTouch; if (L.n === 0) UI.learn('Steer left and right', T ? 'Slide your left thumb. The bike speeds up on its own.' : 'Use A and D or the arrow keys. The bike speeds up on its own.', L.end); if (L.n === 1) UI.learn('Now brake', T ? 'Hold the red button.' : 'Hold S or the down arrow.', L.end); if (L.n === 2) UI.learn('Ready!', 'Pick up quietly at the auto stand. Then run!', L.end); }
+    const L = lesson, i = UI.read(); L.t += dt; quiet -= dt; if (L.done) { L.done = false; L.n++; L.t = 0; if (L.n > 0) Sound.pick(); const T = UI.isTouch; if (L.n === 0) UI.learn('Steer left and right', T ? 'Slide your left thumb, or tilt the phone if tilt steering is on. Hold BOOST for speed.' : 'Use A and D or the arrow keys. Hold Shift to boost.', L.end); if (L.n === 1) UI.learn('Now brake', T ? 'Hold the red button.' : 'Hold S or the down arrow.', L.end); if (L.n === 2) UI.learn('Ready!', 'Pick up quietly at the auto stand. Then run!', L.end); }
     if (L.n === 0) { if (i.steer < -.3) L.l += dt; if (i.steer > .3) L.r += dt; if (L.l > .25 && L.r > .25) L.done = true; } if (L.n === 1 && i.brake && b.v < 6) L.done = true; if (L.n === 2 && L.t > 2.2) L.end();
     if (path.dist(b.e, b.s) < 40) path = City.route(City.place(LEARN[path.target.x < -300 ? 1 : 0]));
   }

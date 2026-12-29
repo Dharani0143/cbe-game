@@ -69,7 +69,9 @@ const Sound = (() => {
   }
   const safe = f => (...a) => { if (ac && ac.state === 'running') f(...a); };
   const chord = (fs, d, v, type = 'sawtooth', bend = 1) => fs.forEach(f => tone(f, f * bend, d, v / fs.length, type, ac.currentTime, fx, .015));
-  const HORNS = { classic: () => chord([415, 523], .28, .5, 'square'), peacock: () => { tone(620, 1150, .16, .3, 'sawtooth'); tone(1150, 700, .32, .3, 'sawtooth', ac.currentTime + .17); }, bus: () => ['0', '4', '7', '4', '0'].forEach((n, i) => tone(N(+n), N(+n), .13, .3, 'sawtooth', ac.currentTime + i * .13)), melody: () => [0, 4, 7, 12, 9, 12].forEach((n, i) => tone(N(n), N(n), .1, .28, 'square', ac.currentTime + i * .1)) };
+  /* the everyday horn is an old rubber-bulb one: ponk ponk */
+  const ponk = at => { const t = ac.currentTime + at; tone(392, 294, .17, .34, 'sawtooth', t, fx, .012); tone(588, 441, .14, .16, 'square', t, fx, .012); tone(196, 150, .17, .22, 'triangle', t, fx, .012); };
+  const HORNS = { classic: () => { ponk(0); ponk(.21); }, peacock: () => { tone(620, 1150, .16, .3, 'sawtooth'); tone(1150, 700, .32, .3, 'sawtooth', ac.currentTime + .17); }, bus: () => ['0', '4', '7', '4', '0'].forEach((n, i) => tone(N(+n), N(+n), .13, .3, 'sawtooth', ac.currentTime + i * .13)), melody: () => [0, 4, 7, 12, 9, 12].forEach((n, i) => tone(N(n), N(n), .1, .28, 'square', ac.currentTime + i * .1)) };
   /* voices: music and engine drop while somebody talks */
   function duck(d) { if (!ac) return; const t = ac.currentTime; music.gain.setTargetAtTime(d ? .09 : .3, t, d ? .05 : .25); fx.gain.setTargetAtTime(d ? .42 : .8, t, d ? .05 : .25); }
   function speak(buf, phone, done) {
@@ -84,6 +86,7 @@ const Sound = (() => {
     rain(v) { if (rainG) rainG.gain.setTargetAtTime(v * .13, ac.currentTime, .4); }, crowd(v) { if (crowdG) crowdG.gain.setTargetAtTime(v * .12, ac.currentTime, .4); },
     busSong, horn: safe(k => (HORNS[k] || HORNS.classic)()), preview(k) { start(); setTimeout(() => ac && ac.state === 'running' && (HORNS[k] || HORNS.classic)(), 30); },
     traffic: safe(kind => { if (kind === 'bus') chord([233, 294, 349], .7, .5); else if (kind === 'auto') { chord([540], .1, .25, 'square'); setTimeout(() => chord([540], .16, .25, 'square'), 150); } else if (kind === 'boys') chord([700, 880], .4, .25, 'sawtooth', 1.2); else if (kind === 'uncle') chord([480], .5, .2, 'square'); else chord([392, 494], .35, .35); }),
+    boost: safe(() => { burst(700, .8, .5, .5, 'bandpass'); tone(140, 420, .45, .22, 'sawtooth'); }),
     crash: safe(() => { burst(300, .6, .5, 1, 'lowpass'); burst(2800, 2, .3, .5); tone(190, 50, .4, .7, 'square'); for (let i = 0; i < 4; i++) tone(1300 - i * 170, 1250 - i * 170, .09, .14, 'triangle', ac.currentTime + .25 + i * .09); }),
     bump: safe(() => { burst(420, 1, .14, .6, 'lowpass'); tone(140, 70, .12, .5); }), skid: safe(() => burst(2100, 6, .3, .16)),
     coin: safe(() => [9, 12, 16, 21].forEach((n, i) => tone(N(n + 12), N(n + 12), .16, .24, 'triangle', ac.currentTime + i * .07))), pick: safe(() => [0, 7, 12].forEach((n, i) => tone(N(n), N(n), .12, .3, 'triangle', ac.currentTime + i * .07))),
